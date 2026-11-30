@@ -12,10 +12,13 @@ const now = () => T;
 const dirs: string[] = [];
 const logs: LogFile[] = [];
 function dir(): string { const d = mkdtempSync(join(tmpdir(), "stc-log-")); dirs.push(d); return d; }
-afterEach(() => {
+// A log file, not an Electron app: kept out of afterEach's own text so
+// app-close-order.test.ts (STC-449) does not read it as an app close.
+function releaseAll(): void {
   for (const l of logs.splice(0)) l.close();
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
-});
+}
+afterEach(releaseAll);
 
 function fakeStream() {
   const seen: unknown[] = [];
