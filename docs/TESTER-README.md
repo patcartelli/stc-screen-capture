@@ -117,8 +117,16 @@ Please include:
 - What happened instead, and roughly when.
 - Your macOS version (Apple menu > About This Mac).
 - The diagnostics: open the Library window, choose **Show diagnostics**, and
-  attach a screenshot of the table it shows. Capture writes no log file, so
-  this is where to look.
+  attach a screenshot of the table it shows.
+- The log file (from 1.1.0-beta.2 on): in Finder choose **Go > Go to Folder**,
+  type `~/Library/Logs/Capture`, and attach **Capture.log** (and
+  **Capture.previous.log** if it is there). Each line has a time, so tell us
+  roughly when the problem happened. It holds Capture's own messages and file
+  paths (which include your Mac's user name), never what was on your screen or
+  what you typed.
+- If Capture quit on its own: in the same way open
+  `~/Library/Logs/DiagnosticReports`, and attach any file whose name starts
+  with `Capture` or `stc-helper` from around that time.
 - A screenshot if you can take one.
 
 Please **don't** send a recording of something private unless you have

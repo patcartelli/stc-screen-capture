@@ -87,3 +87,47 @@ describe("the pill after a stop (STC-579)", () => {
     expect(show).toHaveBeenCalledTimes(2);
   });
 });
+
+/**
+ * The helper dies mid-take (STC-656). `HelperSupervisor`'s exit handler sets
+ * `state` ("starting", or "failed" on a give-up) and THEN emits
+ * `recording-lost`, then `gave-up` or `respawned`. Before STC-656 it emitted
+ * while `state` still read "recording", so the pill's reconcile did nothing and,
+ * after a give-up, nothing ever reconciled it again.
+ */
+function helperDies(sup: ReturnType<typeof fakeSupervisor>, givingUp: boolean): void {
+  sup.state = givingUp ? "failed" : "starting";
+  sup.emit("recording-lost", { dir: "/tmp/take", signal: "SIGKILL" });
+  sup.emit(givingUp ? "gave-up" : "respawned", { restarts: givingUp ? 4 : 1 });
+}
+
+describe("the pill after the helper dies (STC-656)", () => {
+  it("a crash with a respawn puts the pill away at once, before any heartbeat", () => {
+    const sup = fakeSupervisor();
+    const { win } = fakeWindow();
+    const show = vi.fn(), hide = vi.fn();
+    attachPillToSupervisor(win as never, sup as never, { show, hide }).reconcileNow();
+    helperDies(sup, false);
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it("a crash the supervisor gives up on puts the pill away", () => {
+    const sup = fakeSupervisor();
+    const { win } = fakeWindow();
+    const show = vi.fn(), hide = vi.fn();
+    attachPillToSupervisor(win as never, sup as never, { show, hide }).reconcileNow();
+    helperDies(sup, true);
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it("control: emitted while state still reads recording (the old order), the pill stays", () => {
+    // Pins what the fix depends on: the pill reads `sup.state`, so the
+    // supervisor's ordering, not the event alone, is what puts it away.
+    const sup = fakeSupervisor();
+    const { win } = fakeWindow();
+    const show = vi.fn(), hide = vi.fn();
+    attachPillToSupervisor(win as never, sup as never, { show, hide }).reconcileNow();
+    sup.emit("recording-lost", { dir: "/tmp/take" });
+    expect(hide).not.toHaveBeenCalled();
+  });
+});

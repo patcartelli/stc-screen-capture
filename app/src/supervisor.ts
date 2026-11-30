@@ -363,6 +363,21 @@ export class HelperSupervisor {
     c.waitForExit().then((info) => {
       if (this.shuttingDown) return;
 
+      const now = Date.now();
+      const windowMs = this.opts.restartWindowMs ?? 10_000;
+      this.restarts = this.restarts.filter((t) => now - t < windowMs);
+      this.restarts.push(now);
+      // Respawning forever would turn a reproducible crash into a busy loop
+      // that looks like the app merely being slow.
+      const givingUp = this.restarts.length > (this.opts.maxRestarts ?? 3);
+
+      // The state moves BEFORE anything is emitted (STC-656). Every listener
+      // below reconciles against `state` (the pill, the tray), so emitting
+      // `recording-lost` while it still read "recording" made each of them a
+      // no-op: after a give-up nothing ever moved it again, and the pill sat
+      // on screen with a frozen timer and a Stop that refused.
+      this.state = givingUp ? "failed" : "starting";
+
       // A recording in flight when the helper died is lost — the sidecars are
       // written on stop, which never happened. Say so loudly.
       if (this._recordingDir) {
@@ -375,15 +390,7 @@ export class HelperSupervisor {
         this._recordingDir = undefined;
       }
 
-      const now = Date.now();
-      const windowMs = this.opts.restartWindowMs ?? 10_000;
-      this.restarts = this.restarts.filter((t) => now - t < windowMs);
-      this.restarts.push(now);
-
-      if (this.restarts.length > (this.opts.maxRestarts ?? 3)) {
-        // Respawning forever would turn a reproducible crash into a busy loop
-        // that looks like the app merely being slow.
-        this.state = "failed";
+      if (givingUp) {
         // With the helper's last words: a binary that could not be spawned
         // at all says so here ("spawn ENOENT"), and nowhere else.
         this.emit("gave-up", { restarts: this.restarts.length, ...info,
@@ -391,7 +398,6 @@ export class HelperSupervisor {
         return;
       }
 
-      this.state = "starting";
       this.launch();
       this.emit("respawned", { ...info, restarts: this.restarts.length });
     });
