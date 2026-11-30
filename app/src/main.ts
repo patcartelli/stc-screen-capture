@@ -1,4 +1,5 @@
 import "./seams-boot.js"; // STC-657: FIRST, so nothing below ever sees an STC_* seam in a packaged build
+import { appLog } from "./log-boot.js"; // SECOND: a packaged build keeps Capture.log from here on
 import {
   app, BrowserWindow, ipcMain, dialog, shell, globalShortcut, screen, Menu, nativeImage, clipboard,
   powerMonitor, nativeTheme, type IpcMainInvokeEvent,
@@ -826,6 +827,9 @@ ipcMain.handle("permissions:act", async (_e, grant: unknown, action: unknown): P
 function startSupervisor(): void {
   sup = HelperSupervisor.start(HELPER, {
     statsIntervalMs: 500,
+    // A packaged build keeps the helper's stderr in Capture.log; unpackaged it is
+    // only the tail HelperClient already keeps for a death.
+    onStderr: appLog ? (text) => appLog?.write(text, "[stc-helper] ") : undefined,
   });
   sup.on("ready", (l) => send("helper:ready", l));
   // STC-572: Vision's first call by a new helper binary takes ~40 s, so pay
