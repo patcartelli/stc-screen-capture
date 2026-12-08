@@ -297,8 +297,8 @@ export async function loadSession(input: SessionInput): Promise<LoadedSession> {
   // (see docs/STC-240-DESIGN.md and docs/STC-240-PLAN-A.md).
   //
   // v6's `system` block (STC-418) is a second audio track, loaded below on
-  // exactly the mic's terms. Nothing downstream consumes `systemAudio` yet —
-  // export's weighted sum with the mic is a later PR of the same ticket.
+  // exactly the mic's terms. Export mixes it with the mic (`export.ts`, through
+  // `audio-mix.ts`), and the editor preview plays the same mix.
   //
   // v7's `geometry` (STC-235) is validated here and read by render() through
   // display-geometry.ts's geometryAt.

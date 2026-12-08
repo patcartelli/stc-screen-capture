@@ -293,12 +293,11 @@ function cleanBookmarks(v: unknown, durationNs: number): number[] {
  * What a take does when nobody has said otherwise: zoom ON, full intensity,
  * standard easing.
  *
- * ON is safe TODAY and only today — stage 2 is stubbed, so the crop is the
- * whole frame and `composite` keeps the same five-argument `drawImage`, which
- * is why #108 could ship the derivation without moving a pixel. **STC-326 must
- * revisit this**: the moment the crop has a target, this default decides
- * whether every existing take suddenly zooms, and that is a product decision
- * rather than a parser's.
+ * This default was set while stage 2 was still a stub, when the crop was the
+ * whole frame and ON moved no pixel. Stage 2 has since shipped (STC-326,
+ * `zoom-change.ts`, `TRANSFORM_VERSION` 6), so ON now means a take with no
+ * overrides zooms where stage 2 places it. Whether auto-zoom should default on
+ * now that it moves the picture is a product decision that is still unrecorded.
  */
 export const DEFAULT_ZOOM: Zoom = {
   enabled: true, intensity: 1, preset: DEFAULT_ZOOM_PRESET,
