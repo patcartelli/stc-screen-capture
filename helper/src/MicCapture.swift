@@ -209,7 +209,7 @@ final class MicCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
 
         do { try setupWriter() } catch { return .failure(error) }
 
-        session = s
+        lock.lock(); session = s; lock.unlock()
         let configuredNs = Clock.nowNs()
         s.startRunning()
         let ran = Clock.nowNs()
@@ -278,7 +278,7 @@ final class MicCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
         w.add(inp)
         guard w.startWriting() else { throw MicError.writerFailed(w.error) }
         w.startSession(atSourceTime: .zero)
-        writer = w
+        lock.lock(); writer = w; lock.unlock()
         gate.install(input: inp)
     }
 
@@ -453,7 +453,14 @@ final class MicCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     static let stopTimeoutSeconds: Double = 10
 
     func stop(completion: @escaping (MicTrack?) -> Void) {
-        lock.lock(); stopped = true; lock.unlock()
+        // `session` and `writer` are copied under the lock, as
+        // `SystemAudioCapture.stop` does, so a stop racing `start` never
+        // reads them half-published.
+        lock.lock()
+        stopped = true
+        let s = session
+        let w = writer
+        lock.unlock()
         let answered = NSLock()
         var done = false
         let finish: (MicTrack?) -> Void = { track in
@@ -468,9 +475,9 @@ final class MicCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
             finish(self.track())
         }
 
-        session?.stopRunning()
+        s?.stopRunning()
         gate.closeAndMarkFinished()
-        guard let w = writer else { finish(track()); return }
+        guard let w else { finish(track()); return }
         w.finishWriting { finish(self.track()) }
     }
 

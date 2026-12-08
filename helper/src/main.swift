@@ -635,15 +635,26 @@ final class App {
         let ms = max(1, Self.statsIntervalMs)
         let t = DispatchSource.makeTimerSource(queue: statsQueue)
         t.schedule(deadline: .now() + .milliseconds(ms), repeating: .milliseconds(ms))
+        // `state`, `startedAtNs` and `capture` are main-queue-owned (see
+        // `shutdown`'s doc comment), so they are read on main, never here.
+        // The hop is `async`: main never waits on `statsQueue`, but a `sync`
+        // from here would still stall telemetry behind any busy main turn
+        // for no reason. `capture.stats()` takes the session's own lock and
+        // goes back to `statsQueue`, so main never pays for it.
         t.setEventHandler { [weak self] in
-            guard let self else { return }
-            var o: [String: Any] = ["state": self.state.rawValue]
-            if self.state == .recording {
-                o["elapsedMs"] = (Clock.nowNs() - self.startedAtNs) / 1_000_000
-                o["paused"] = self.capture?.isPaused ?? false
+            DispatchQueue.main.async {
+                guard let self else { return }
+                var o: [String: Any] = ["state": self.state.rawValue]
+                if self.state == .recording {
+                    o["elapsedMs"] = (Clock.nowNs() - self.startedAtNs) / 1_000_000
+                    o["paused"] = self.capture?.isPaused ?? false
+                }
+                let capture = self.capture
+                self.statsQueue.async {
+                    if let s = capture?.stats() { o.merge(s) { a, _ in a } }
+                    IO.stat("stats", o)
+                }
             }
-            if let s = self.capture?.stats() { o.merge(s) { a, _ in a } }
-            IO.stat("stats", o)
         }
         t.resume()
         statsTimer = t
