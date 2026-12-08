@@ -279,7 +279,7 @@ export function renderStill(ctx: StillRenderContext, sources: StillSources,
  * — not because anything above leaves it changed, but so that a future edit
  * cannot make markup translucent without deleting a line that says why not.
  */
-export function drawAnnotations(ctx: StillRenderContext,
+function drawAnnotations(ctx: StillRenderContext,
                                 annotations: readonly AnnotationLayout[]): void {
   ctx.save();
   ctx.globalAlpha = 1;

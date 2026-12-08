@@ -473,13 +473,13 @@ function hasRectlessGeometry(project: Project): boolean {
 }
 
 /** A linear framing background of more than two stops (STC-608): the one thing v21 expresses. */
-export function hasMultiStopFraming(project: Project): boolean {
+function hasMultiStopFraming(project: Project): boolean {
   const bg = project.framing?.background;
   return bg?.kind === "linear" && bg.colors.length > 2;
 }
 
 /** A wallpaper framing background (STC-626): the one thing v22 expresses. */
-export function hasWallpaperFraming(project: Project): boolean {
+function hasWallpaperFraming(project: Project): boolean {
   return project.framing?.background?.kind === "wallpaper";
 }
 

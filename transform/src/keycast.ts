@@ -26,7 +26,7 @@ export const NAMED_KEYS = [
 export type NamedKey = typeof NAMED_KEYS[number];
 
 /** Recorded and displayed in this order: macOS menu order, ⌃⌥⇧⌘. */
-export const KEY_MODS: readonly KeyMod[] = ["ctrl", "opt", "shift", "cmd"];
+const KEY_MODS: readonly KeyMod[] = ["ctrl", "opt", "shift", "cmd"];
 /** A chord's character: printable ASCII with the lowercase letters cut out (the schema's own pattern). */
 const CHORD_CHAR = /^[!-`{-~]$/;
 

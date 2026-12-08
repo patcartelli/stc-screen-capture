@@ -31,7 +31,7 @@ export interface GifExportResult {
   ditherStats: DitherStats;
 }
 
-export const PALETTE_SAMPLES = 8;
+const PALETTE_SAMPLES = 8;
 const PALETTE_SHARE = 0.25;
 
 export async function exportGif(session: LoadedSession, project: Project,

@@ -52,7 +52,7 @@ export const PREVIEW_CHUNK_FRAMES = 4800;
 /** How far ahead of the audio clock sound is kept scheduled. */
 export const PREVIEW_HORIZON_S = 0.4;
 /** The first chunk's head start, so it is never already late when scheduled. */
-export const PREVIEW_START_LEAD_S = 0.06;
+const PREVIEW_START_LEAD_S = 0.06;
 /** A chunk must start at least this far ahead of the audio clock to start whole. */
 export const PREVIEW_MIN_LEAD_S = 0.01;
 /** How often the scheduler tops the horizon up. */

@@ -34,7 +34,7 @@ export type EasingSpec = ZoomPreset | SpeedPair;
 export interface EasingPair { in: ZoomPreset; out: ZoomPreset }
 export type CompleteEasing = ZoomPreset | EasingPair;
 
-export const isPreset = (v: unknown): v is ZoomPreset => ZOOM_PRESET_NAMES.includes(v as ZoomPreset);
+const isPreset = (v: unknown): v is ZoomPreset => ZOOM_PRESET_NAMES.includes(v as ZoomPreset);
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
