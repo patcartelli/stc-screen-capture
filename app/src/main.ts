@@ -64,7 +64,7 @@ import { readOptionalTakeFile } from "./take-read.js";
 import { readFile, writeFile, stat, open, copyFile, rm, mkdir, readdir, rename } from "node:fs/promises";
 import { HelperSupervisor } from "./supervisor.js";
 import type { HelperLine } from "./helper-client.js";
-import { newTakeDir, takesRoot, setTakeLabel, insideTakesRoot, duplicateTake, renameCapture } from "./takes.js";
+import { takesRoot, setTakeLabel, insideTakesRoot, duplicateTake, renameCapture } from "./takes.js";
 import { importImage, IMPORT_FILTER } from "./image-import.js";
 import { OPEN_IMAGE_LABEL } from "./tray-menu.js";
 import {
@@ -106,7 +106,7 @@ import type { MicInfo } from "./mic-devices.js";
 import type { DeviceLike } from "./device-picker.js";
 import { PendingTrash, TRASH_COMMIT_AT_QUIT_MS } from "./pending-trash.js";
 import { showUndoToast, showMessageToast, hideToast, closeToastsForQuit } from "./toast-window.js";
-import { noteAppQuitting, setBoundsUnlessClosing } from "./window-geometry.js";
+import { noteAppQuitting } from "./window-geometry.js";
 import {
   libraryBounds, clampSize, LIBRARY_MIN_SIZE, type Rect,
 } from "./window-size.js";

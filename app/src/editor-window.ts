@@ -130,10 +130,6 @@ export function hideEditor(): boolean {
   return true;
 }
 
-export function closeEditor(): void {
-  if (win && !win.isDestroyed()) win.close();
-}
-
 /**
  * Grow the editor to show its whole content (STC-483: a take opened with a lane
  * below the fold made the user scroll). Never shrinks, never leaves the display's

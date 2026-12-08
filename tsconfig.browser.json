@@ -13,7 +13,11 @@
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": [],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // Unused locals and imports are errors in the SOURCE passes (this one and
+    // its twin). Not in tsconfig.json: that pass also covers the tests, which
+    // carry their own unused imports and are not held to this yet.
+    "noUnusedLocals": true
   },
   "include": ["transform/src/**/*.ts", "harness/**/*.ts", "app/src/renderer.ts", "app/src/overlay.ts",
               "app/src/thumbnail-renderer.ts", "app/src/editor.ts",

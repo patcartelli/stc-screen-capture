@@ -70,7 +70,3 @@ export function hideStillEditor(): boolean {
   win.hide();
   return true;
 }
-
-export function closeStillEditor(): void {
-  if (win && !win.isDestroyed()) win.close();
-}

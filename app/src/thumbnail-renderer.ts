@@ -286,7 +286,7 @@ async function draw(): Promise<void> {
   // default `native` scale, which is why a hand-rolled copy of this in the
   // still editor survived unnoticed. It also creates the context with the
   // shot's own colour space, which that copy had dropped entirely.
-  const { canvas: out, plan } = composeStill(shot, frame, settings, background);
+  const { canvas: out } = composeStill(shot, frame, settings, background);
   composite = out;
 
   // Fill the pane rather than shrinking to fit inside it (STC-426 revision):

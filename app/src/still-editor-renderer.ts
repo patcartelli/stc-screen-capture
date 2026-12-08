@@ -2,7 +2,7 @@ import {
   CUSTOM_START_COLOR, LOOKS, applyLook, customBackground, lookOf, lookWrite, wallpaperLookWrite,
   type LookId, type LookWrite,
 } from "@transform/backgrounds";
-import { parseShot, type Background, type Redaction, type Shot } from "@transform/shot";
+import { parseShot, type Redaction, type Shot } from "@transform/shot";
 import { DEFAULT_EXPORT_OPTIONS, stillIsBlocked, type ExportOptions } from "@transform/still-export";
 import { decideRedactKey, normaliseRegion, undoLast } from "@transform/still-redact";
 import { iconSvg } from "./icons.js";

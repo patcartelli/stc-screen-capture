@@ -116,7 +116,7 @@ declare const recorder: {
 
 import type { IconPlacement } from "./icon-placement.js";
 import {
-  formatAccelerator, type BindableAction, type ShotAction, type ShortcutReport, type Shortcuts,
+  formatAccelerator, type ShotAction, type ShortcutReport, type Shortcuts,
 } from "./hotkeys.js";
 import {
   renderLibrary, renderControls, renderPlaceholderOnly, showUpdating, installOverflowDismissal,
@@ -410,13 +410,6 @@ recorder.on("helper:warning", (l) => {
   const text = RECORDING_FAULTS[code] ?? `The recorder reported a problem: ${code}`;
   alertUser(l.detail ? `${text}\n\n${l.detail}` : text);
 });
-
-const fmtDuration = (ms: number) => {
-  const total = Math.round(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-};
-const fmtSize = (b: number) =>
-  b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`;
 
 // ---- still capture preferences ---------------------------------------------
 //
