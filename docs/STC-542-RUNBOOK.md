@@ -1,11 +1,10 @@
 # STC-542 runbook — system audio that stops mid-take
 
-**Branch:** `accounts/stc-542-system-audio-stops-mid-take-record-why-show-it-on-the-pill`, cut from
-`accounts/stc-237-device-loss`. **Not on `master` until STC-237 is**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-542-system-audio-stops-mid-take-record-why-show-it-on-the-pill
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

@@ -1,6 +1,6 @@
 # STC-480 runbook — a tap that exists but will never deliver
 
-**Branch:** `accounts/stc-480-input-monitoring-check` until it merges, `master` after.
+Run from `master`.
 
 ## What changed
 
@@ -36,7 +36,7 @@ file spawns `helper/build/stc-helper` directly, not through
 in place.
 
 ```bash
-cd ~/dev/stc-screen-recorder/.claude/worktrees/stc-480-input-monitoring-check && npx vitest run --config vitest.grant.config.ts helper/test/event-tap-required.grant.test.ts
+cd ~/dev/stc-screen-recorder && npx vitest run --config vitest.grant.config.ts helper/test/event-tap-required.grant.test.ts
 ```
 
 **`--config vitest.grant.config.ts` is not optional.** The default config

@@ -24,7 +24,7 @@ What has been verified on this Mac: unit suites, `npm run typecheck`, and `gate:
 ## 0. Build and branch
 
 ```
-git fetch && git checkout accounts/stc-419-show-keystrokes && helper/build.sh && npm run app:start
+git fetch && git checkout master && git pull && helper/build.sh && npm run app:start
 ```
 
 ## 1. Permissions (the claim this ticket rests on; passed 2026-10-02, see Results)

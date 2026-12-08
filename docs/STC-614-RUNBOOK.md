@@ -1,9 +1,9 @@
 # STC-614 runbook — the editor's MP4 Frame rate (30 / 60)
 
-Run from branch `accounts/stc-614-editor-export-frame-rate-30-60` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-614-editor-export-frame-rate-30-60
+git fetch origin && git checkout master && git pull
 npm run app:start
 ```
 

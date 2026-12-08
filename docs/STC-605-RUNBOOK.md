@@ -1,6 +1,6 @@
 # STC-605 runbook: the timeline as an instrument
 
-Editor build 3/5 (parent STC-602). Run from `accounts/stc-605-editor-build-35-timeline-as-an-instrument`. Until it merges, a checkout of `master` tests the old timeline.
+Editor build 3/5 (parent STC-602). Run from `master`.
 
 STC-605 is done when Patrick signs off on the timeline: the build next to the design, with `master` as the before. Do not close it on merge alone. The same comparison is STC-601's before/after.
 
@@ -14,7 +14,7 @@ Both are in Capture-SK-016.
 ## Run it
 
 ```
-cd /Users/pcartelli/dev/stc-screen-recorder/.claude/worktrees/stc-605-timeline
+cd ~/dev/stc-screen-recorder && git checkout master && git pull
 npm run app:start
 ```
 

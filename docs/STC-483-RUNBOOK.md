@@ -1,6 +1,6 @@
 # STC-483 runbook: the editor's audio lane
 
-Run from branch `accounts/stc-483-editor-waveform-too-small-to-read-clipping-and-cluttered` (not on `master` yet).
+Run from `master`.
 
 What changed: the waveform left the ruler for an **Audio lane** below it (ruler → Audio → Clip → Zoom). The ruler is time only. A bucket whose peak reaches `CLIP_PEAK` (0.999, `transform/src/waveform.ts`) is drawn in `--wave-clip` (= the shared `--rec`). The lane's bottom edge drags to resize.
 

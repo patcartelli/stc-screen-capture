@@ -1,15 +1,13 @@
 # STC-603 runbook: the editor's window shell and layout
 
-Editor build 1/5 (parent STC-602). Run from `accounts/stc-603-editor-build-15-window-shell-and-layout`. It is **not on `master` yet**, so a checkout of `master` tests the old editor.
+Editor build 1/5 (parent STC-602). Run from `master`.
 
 STC-603 is done when Patrick signs off on a screenshot of the editor at rest next to Figma Capture-SK-016, frame "B3 / 4 · Slate + brass" (node 171:78, v2). Do not close it on merge alone.
 
 ## Run it
 
-The branch is checked out in a worktree, so `git checkout <branch>` in the main checkout fails. Use the worktree:
-
 ```
-cd /Users/pcartelli/dev/stc-screen-recorder/.claude/worktrees/stc-603-editor-shell
+cd ~/dev/stc-screen-recorder && git checkout master && git pull
 npm run app:start
 ```
 

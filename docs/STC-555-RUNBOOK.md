@@ -1,10 +1,10 @@
 # STC-555 runbook: closing a recorded window says "Window closed"
 
-Branch: `accounts/stc-555-window-close-not-resize` until it merges, then `master`.
+Run from `master`.
 
 ```
 git fetch origin
-git checkout accounts/stc-555-window-close-not-resize
+git checkout master && git pull
 helper/build.sh
 npm run app:start
 ```

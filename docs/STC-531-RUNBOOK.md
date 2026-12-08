@@ -1,10 +1,10 @@
 # STC-531 runbook — the pill and the panel say why the helper stopped a take
 
-**Branch:** `accounts/stc-531-source-lost-copy`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-531-source-lost-copy
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

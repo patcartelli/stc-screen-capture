@@ -1,6 +1,6 @@
 # STC-575 runbook — Open Image…
 
-Run from `accounts/stc-575-open-an-existing-image-in-the-still-editor` until it merges. Needs a Mac.
+Run from `master`. Needs a Mac.
 
 CI settles the document an import writes, the copy, the cleanup on failure and the menu item (`app/test/image-import.test.ts`, `tray-menu.test.ts`). Below is what it cannot.
 

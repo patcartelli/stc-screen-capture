@@ -2,8 +2,7 @@
 
 What only a clean Mac can settle for the required-grants panel and the Input
 Monitoring request. Every item here is **VM** (`docs/VM-TESTING.md`): it is about
-a Mac that has never run Capture. Run it from branch
-`accounts/stc-476-518-required-grants` until it merges, then from `master`.
+a Mac that has never run Capture. Run it from `master`.
 
 ## What changed
 

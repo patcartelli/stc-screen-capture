@@ -1,11 +1,10 @@
 # STC-388: the Record flow, post-merge hardware checks
 
-Run these from **`master` once PR #186 has merged**. Until then, run them from
-`accounts/stc-388-record-flow`:
+Run these from **`master`**:
 
 ```
-git fetch origin accounts/stc-388-record-flow
-git checkout accounts/stc-388-record-flow
+git fetch origin
+git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

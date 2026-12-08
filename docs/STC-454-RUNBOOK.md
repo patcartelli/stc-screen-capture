@@ -104,8 +104,7 @@ picture holds on the first frame until that sample is heard.
 
 # Part 2 — mic level, and the Audio popover
 
-**Run from `claude/optimistic-ride-ed374b` until it merges** (same commands as
-at the top).
+Same commands as at the top.
 
 ## What changed
 
@@ -175,8 +174,7 @@ Audio pane's look and feel is its own follow-up, STC-460.
 
 # Part 3 — mute per track
 
-**Run from `claude/optimistic-ride-ed374b` until it merges** (same commands as
-at the top).
+Same commands as at the top.
 
 ## What changed
 

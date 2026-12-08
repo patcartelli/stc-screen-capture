@@ -1,7 +1,6 @@
 # STC-621 runbook — the playhead stays reachable when the timeline is zoomed
 
-Run from `accounts/stc-621-playhead-reachable-when-zoomed` until it merges (not on
-`master` yet). `npm run app:start`, open a take of a minute or more, press `+` four
+Run from `master`. `npm run app:start`, open a take of a minute or more, press `+` four
 times so about a fifth of it shows.
 
 **Read this first:** testing this PR found that the timeline's CSS transform had been wrong since STC-373 (see `spanTransform` in `timeline-zoom.ts`), which made the ruler, bookmarks, blocks and the playhead drift from the lanes whenever the view did not start at 0. Items 1-3 below are only meaningful with that fixed; start by wheel-panning a zoomed view and checking the ruler ticks, the zoom blocks and the Clip bars all move together.

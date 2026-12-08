@@ -1,6 +1,6 @@
 # STC-504 — token parity for the countdown, floating panel and selection overlay
 
-Branch: `accounts/stc-504-token-parity` (not on `master` yet — run it from there).
+Run from `master`.
 
 Values only, no layout or behaviour. The three surfaces now read colour,
 radius, spacing, duration and type from `app/renderer/tokens.css`, and each

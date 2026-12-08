@@ -1,11 +1,10 @@
 # STC-456 — Record options bar + device dropdowns, rebuilt to Capture SK 016
 
-**Not on `master` yet.** Run this from
-`accounts/stc-456-device-picker-popover-unstyled-needs-a-design-pass`:
+Run this from `master`:
 
 ```
-git fetch origin accounts/stc-456-device-picker-popover-unstyled-needs-a-design-pass
-git checkout accounts/stc-456-device-picker-popover-unstyled-needs-a-design-pass
+git fetch origin
+git checkout master && git pull
 npm run app:start
 ```
 

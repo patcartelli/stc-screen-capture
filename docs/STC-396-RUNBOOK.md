@@ -1,9 +1,9 @@
 # STC-396 — video framing presets: what to run on the Mac
 
-**Not on `master` yet. Run this from `accounts/stc-396-video-framing-presets`:**
+**Run this from `master`:**
 
 ```
-git fetch && git checkout accounts/stc-396-video-framing-presets && npm run app:start
+git fetch && git checkout master && git pull && npm run app:start
 ```
 
 Spec: `docs/superpowers/specs/2026-10-02-stc-396-video-framing-design.md`.

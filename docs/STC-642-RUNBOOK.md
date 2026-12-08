@@ -1,9 +1,9 @@
 # STC-642 runbook — a default PiP framing in Settings > Camera
 
-Run from the branch (not on `master` yet):
+Run from `master`:
 
 ```
-git fetch origin && git checkout accounts/stc-642-settings-camera-a-default-pip-framing
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

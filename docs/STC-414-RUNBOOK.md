@@ -28,7 +28,7 @@ pass under Xvfb against the fake helper. `helper/test/decisions/main.swift`
 (the `parseStartRequest`/`cameraDeviceUid` cases) needs `swiftc` to run at
 all and has not been run anywhere this session had access to.
 
-Run this from `accounts/stc-414-audio-meter-and-camera-preview-become-input-selectors`.
+Run this from `master`.
 
 ## Scope note — read before judging anything below
 
@@ -56,8 +56,8 @@ runbook assumes them.
 
 ## §0 — build it at all
 
-1. `git fetch origin accounts/stc-414-audio-meter-and-camera-preview-become-input-selectors`
-   `git checkout accounts/stc-414-audio-meter-and-camera-preview-become-input-selectors`
+1. `git fetch origin`
+   `git checkout master && git pull`
 2. `helper/build.sh` — **this is the first real compile of the Swift changes.**
    Expect it to fail here before anywhere else; the mirror to `MicCapture.swift`
    was done by hand, one type at a time (`AVCaptureDevice?` optional binding,

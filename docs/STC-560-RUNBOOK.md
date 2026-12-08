@@ -1,9 +1,9 @@
 # STC-560 runbook — library and Settings window sizes
 
-Run from branch `accounts/stc-560-window-sizes` until it merges, then `master`:
+Run from `master`:
 
 ```
-git fetch origin && git checkout accounts/stc-560-window-sizes
+git fetch origin && git checkout master && git pull
 npm run app:start
 ```
 

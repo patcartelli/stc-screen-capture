@@ -4,13 +4,13 @@ What only a Mac can settle. The e2e has passed on CI (run 37943538767, 9/9 `gif-
 
 ## §0 Branch
 
-Not on `master` yet. Run from `accounts/stc-395-gif-output`:
+Run from `master`:
 
 ```
-git fetch origin && git checkout accounts/stc-395-gif-output && npm ci && npm run app:start
+git fetch origin && git checkout master && git pull && npm ci && npm run app:start
 ```
 
-Once merged, use `master`. The save folder on this Mac is `~/Desktop/test`.
+The save folder on this Mac is `~/Desktop/test`.
 
 ## §1 Paste targets
 

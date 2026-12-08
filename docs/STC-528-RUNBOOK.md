@@ -1,10 +1,10 @@
 # STC-528 runbook — the pill's live mic level and silent spans
 
-**Branch:** `accounts/stc-528-live-mic-level`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-528-live-mic-level
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

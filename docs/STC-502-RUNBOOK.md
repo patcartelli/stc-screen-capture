@@ -1,9 +1,9 @@
 # STC-502 runbook — launch to the menu bar
 
-Run from `accounts/stc-502-launch-to-the-menu-bar-no-library-window-by-default-library` until it merges, then from `master`.
+Run from `master`.
 
 ```
-git fetch origin && git checkout accounts/stc-502-launch-to-the-menu-bar-no-library-window-by-default-library
+git fetch origin && git checkout master && git pull
 npm run app:start
 ```
 

@@ -6,11 +6,10 @@ sections of `docs/STC-506-AUDIT.md`.
 
 Both halves are on `master` (the Library half merged as #395, STC-593's GIF
 check as #396). The STC-595 follow-ups from the first Mac pass (2026-10-28),
-marked **STC-595** below, are on `claude/wonderful-babbage-fbqb2g` until
-their PR merges, then on `master`:
+marked **STC-595** below, are on `master` too (#397):
 
 ```
-git fetch origin claude/wonderful-babbage-fbqb2g && git checkout claude/wonderful-babbage-fbqb2g
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:start
 ```
 

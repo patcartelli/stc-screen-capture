@@ -1,10 +1,10 @@
 # STC-577 runbook: a lost display says "Display lost", not "Source lost"
 
-**Branch:** `claude/gracious-bardeen-b73qwz`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout claude/gracious-bardeen-b73qwz
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start
@@ -79,5 +79,4 @@ Record a window, then close it. The take still reads "Window closed" (STC-531).
 
 ## When it is done
 
-When §1 and §2 pass, add them as one step to `docs/STC-505-RUNBOOK.md` §5. That runbook is on PR
-#368's branch and is not on `master` yet. Then close STC-577.
+When §1 and §2 pass, add them as one step to `docs/STC-505-RUNBOOK.md` §5. Then close STC-577.

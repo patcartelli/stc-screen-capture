@@ -1,6 +1,6 @@
 # STC-570 runbook — Shot Previous Area
 
-Run from `accounts/stc-570-capture-previous-area` until it merges. Needs a Mac; a second display makes §3 and §4 possible.
+Run from `master`. Needs a Mac; a second display makes §3 and §4 possible.
 
 What CI settles: the remember/validate rule (`app/test/previous-area.test.ts`), the settings round trip, the shortcut's binding, collision and ⇧ variant (`app/test/hotkeys.test.ts`), and that the helper's `devices` reply carries a `uuid` string per display (`helper/test/ipc.test.ts`). What it cannot settle is below.
 

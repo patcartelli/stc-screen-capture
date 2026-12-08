@@ -1,9 +1,9 @@
 # STC-550 runbook — the pill's own window
 
-**Branch:** `accounts/stc-550-pill-own-window` until it merges, then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-550-pill-own-window
+git fetch origin && git checkout master && git pull
 ```
 
 ```bash

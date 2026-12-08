@@ -1,9 +1,9 @@
 # STC-457 runbook — the toast's layout pass
 
-Branch: `accounts/stc-457-toast-styling` (PR open, **not on `master` yet**: run it from this branch).
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-457-toast-styling
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:package       # then tools/vm/fresh.sh (clean TCC), as docs/VM-TESTING.md says
 ```
 

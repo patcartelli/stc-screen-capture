@@ -1,6 +1,6 @@
 # STC-435 runbook — Reclaim space
 
-Run from branch `accounts/stc-435-reclaim-space` until it merges, then `master`.
+Run from `master`.
 
 ## What changed
 

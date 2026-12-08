@@ -1,9 +1,9 @@
 # STC-613 runbook — the editor's MP4 Quality and File size estimate
 
-Run from branch `accounts/stc-613-export-quality-size-estimate` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-613-export-quality-size-estimate
+git fetch origin && git checkout master && git pull
 npm run app:start
 ```
 

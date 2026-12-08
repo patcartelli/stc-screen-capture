@@ -1,13 +1,13 @@
 # STC-625 — window select by what's visible, on a Mac
 
-Run from `accounts/stc-625-window-hit-test` until it merges, then `master`.
+Run from `master`.
 The helper must be REBUILT: `app:start` never rebuilds it, and an older
 helper sends no `visible` field. Main then falls back to each window's whole
 frame (the pre-STC-380 picker), so a run on a stale helper tests the wrong
 thing.
 
 ```
-git fetch origin && git checkout accounts/stc-625-window-hit-test
+git fetch origin && git checkout master && git pull
 helper/build.sh
 npm run app:start
 ```

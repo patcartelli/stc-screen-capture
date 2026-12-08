@@ -1,10 +1,10 @@
 # STC-561 runbook — a still screen no longer ends the take
 
-**Branch:** `accounts/stc-561-idle-hold-frame` (not on `master` yet; run it from that branch until it merges).
+Run from `master`.
 
 ```
 git fetch origin
-git checkout accounts/stc-561-idle-hold-frame
+git checkout master && git pull
 npm ci
 helper/build.sh
 ```

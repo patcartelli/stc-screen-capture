@@ -1,11 +1,11 @@
 # STC-644 runbook: the selection scrim
 
-Run from branch `accounts/stc-644-selection-scrim` until it merges, then `master`.
+Run from `master`.
 
 **Passed on the Mac 2026-11-12: all 15 checks.**
 
 ```bash
-git fetch origin && git checkout accounts/stc-644-selection-scrim && npm run app:start
+git fetch origin && git checkout master && git pull && npm run app:start
 ```
 
 Open the overlay with Shot (⇧⌘ hotkey or the menu bar) unless a line says Record.

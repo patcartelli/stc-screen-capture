@@ -1,11 +1,10 @@
 # STC-553 runbook: a camera that stalls after its first frame
 
-**Branch:** `accounts/stc-553-camera-stall`, cut from `master` at 47faa36 (it includes STC-562,
-#352). **Not on `master` until its PR merges**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-553-camera-stall
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

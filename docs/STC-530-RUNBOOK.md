@@ -1,10 +1,10 @@
 # STC-530 runbook — a take the helper dies in reaches the panel
 
-**Branch:** `accounts/stc-530-crash-take-panel` (draft PR #324). **Not on `master` yet** — run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-530-crash-take-panel
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

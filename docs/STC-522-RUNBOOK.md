@@ -4,8 +4,7 @@ macOS's "Capture is requesting to bypass the system private window picker and
 directly access your screen and audio" dialog used to appear inside the first
 recording. These checks are the ones only a clean Mac can settle. Every item is
 **VM** (`docs/VM-TESTING.md`), because a Mac that has answered the dialog once
-never shows it again. Run them from branch `accounts/stc-522-consent-prewarm`
-until it merges, then from `master`. `npm run app:package` first.
+never shows it again. Run them from `master`. `npm run app:package` first.
 
 ## What changed
 

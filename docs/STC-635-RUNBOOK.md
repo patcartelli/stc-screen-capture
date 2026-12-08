@@ -1,9 +1,9 @@
 # STC-635 runbook: backward playhead drag
 
-Run from `accounts/stc-635-backward-playhead-drag` until it merges.
+Run from `master`.
 
 ```
-git fetch origin && git checkout accounts/stc-635-backward-playhead-drag && npm ci && npm run app:start
+git fetch origin && git checkout master && git pull && npm ci && npm run app:start
 ```
 
 Open your longest 4K take in the editor. Each line is yes or no.

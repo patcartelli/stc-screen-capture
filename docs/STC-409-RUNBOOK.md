@@ -1,8 +1,6 @@
 # STC-409 — Demo asset: a clean auto-zoom clip
 
-A recording session, so a Mac and a person. **Run it from
-`accounts/stc-409-demo-asset-clean-auto-zoom-clip`** (not on `master` until
-merged) — it is the branch this sheet lives on.
+A recording session, so a Mac and a person. **Run it from `master`.**
 
 **Done means:** one 30–60 s take, auto-zoom on, where every zoom is one you
 would have chosen, exported at demo resolution, and kept. Nothing else on the

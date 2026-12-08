@@ -1,17 +1,11 @@
 # STC-597 runbook: menu bar item icons
 
-Run from the branch `accounts/stc-597-menu-bar-item-icons-assess-libraries-then-add-to-the-tray`
-(not on `master` until the PR merges).
+Run from `master`.
 
 ```
-git fetch origin && git checkout --detach origin/accounts/stc-597-menu-bar-item-icons-assess-libraries-then-add-to-the-tray
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:start
 ```
-
-`--detach`, because the branch is checked out in the session's worktree
-(`.claude/worktrees/stc-597-menu-icons`) and git refuses a second checkout of
-it. That worktree already has `node_modules`, so running `npm run app:start`
-from inside it works too.
 
 ## Result (Patrick, 2026-10-28)
 

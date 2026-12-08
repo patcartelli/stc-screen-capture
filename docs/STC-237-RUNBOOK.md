@@ -1,10 +1,10 @@
 # STC-237 runbook — a mic or camera lost mid-take
 
-**Branch:** `accounts/stc-237-device-loss`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-237-device-loss
+git checkout master && git pull
 npm ci
 helper/build.sh
 npm run app:start

@@ -3,9 +3,7 @@
 **§1 and §2 APPROVED on a Mac by Patrick, 2026-11-02**, with one change:
 the spot labels say "Center", not "Centre". Kept for a re-run.
 
-Run from `master`, or from `accounts/stc-576-keyboard-paths` while it is
-unmerged. If that branch is checked out in a worktree, run from that folder:
-git will not check out a branch a worktree already holds. Quit any other
+Run from `master`. Quit any other
 Capture first: two can run at once, and the menu bar then has two items.
 
 ```

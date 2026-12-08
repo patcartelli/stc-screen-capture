@@ -1,10 +1,10 @@
 # STC-418 — system audio, PR 2 (helper capture): what to run on the Mac
 
-**Run this from the PR 2 branch, not `master`, until it merges:**
+**Run this from `master`:**
 
 ```
-git fetch origin claude/optimistic-ride-ed374b
-git checkout claude/optimistic-ride-ed374b
+git fetch origin
+git checkout master && git pull
 helper/build.sh && tools/test-host/build.sh
 ```
 
@@ -161,12 +161,11 @@ if drops rise, that is a finding.
 
 # PR 3 — the export mix and the level slider
 
-**Run from the PR 3 branch until it merges** (same branch name, restarted
-from `master` after PR 2 merged):
+**Run from `master`:**
 
 ```
-git fetch origin claude/optimistic-ride-ed374b
-git checkout claude/optimistic-ride-ed374b && git pull
+git fetch origin
+git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

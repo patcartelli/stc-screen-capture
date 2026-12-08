@@ -1,6 +1,6 @@
 # STC-415 runbook — hotkey modifiers pick the post-capture outcome
 
-Run from the branch `claude/elegant-ritchie-bh9k2e` until it merges (not on `master` yet).
+Run from `master`.
 Nothing here has run on a Mac: this session had no Swift toolchain and no display, so the
 unit tests (`hotkeys`, `settings`, `tray-menu`) and the typecheck ran, and the e2e files were
 only edited. CI is the first run of those.

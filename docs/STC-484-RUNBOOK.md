@@ -1,7 +1,6 @@
 # STC-484 runbook — editor timeline zoom
 
-Run from `accounts/stc-484-editor-timeline-zoom-interaction-is-unclear` until it merges
-(not on `master` yet). `npm run app:start`, open any take with a few seconds of
+Run from `master`. `npm run app:start`, open any take with a few seconds of
 audio and at least one click.
 
 What CI covers: the pure decisions (`app/test/timeline-zoom.test.ts`) and the

@@ -1,9 +1,9 @@
 # STC-627 runbook: the color picker
 
-Run from branch `accounts/stc-627-color-picker` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-627-color-picker
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

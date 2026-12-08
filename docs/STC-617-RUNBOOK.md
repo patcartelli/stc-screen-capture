@@ -1,10 +1,10 @@
 # STC-617 runbook: a zoom block that follows the cursor
 
-Run from `accounts/stc-617-zoom-block-follow-cursor-mode` until it merges, then `master`:
+Run from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-617-zoom-block-follow-cursor-mode
+git checkout master && git pull
 npm run app:start
 ```
 

@@ -1,9 +1,9 @@
 # STC-608 runbook: one set of looks for stills and video
 
-Run from `accounts/stc-608-unify-backgrounds` until it merges.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-608-unify-backgrounds && git pull && npm ci && helper/build.sh && npm run app:start
+git fetch origin && git checkout master && git pull && npm ci && helper/build.sh && npm run app:start
 ```
 
 ## 1. Same look in a still and a recording: PASSED (Patrick, 2026-11-03)

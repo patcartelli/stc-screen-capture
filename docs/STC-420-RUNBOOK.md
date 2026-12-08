@@ -5,11 +5,10 @@ the click highlight (the translucent disc under the pointer while a button is
 held) is drawn in that take's preview and export. ON by default, which is what
 every earlier take did.
 
-Run from `accounts/stc-420-show-clicks` until it merges — it is not on `master`
-yet.
+Run from `master`.
 
 ```
-git fetch origin && git checkout accounts/stc-420-show-clicks
+git fetch origin && git checkout master && git pull
 npm run app:start
 ```
 

@@ -1,10 +1,10 @@
 # STC-539 runbook — camera.mp4 was 0 bytes after a helper crash
 
-**Branch:** `accounts/stc-539-camera-fragments`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-539-camera-fragments
+git checkout master && git pull
 npm ci
 helper/build.sh
 tools/test-host/build.sh
