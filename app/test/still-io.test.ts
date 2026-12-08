@@ -4,7 +4,7 @@ import { readdirSync, existsSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import {
-  CLIPBOARD_SUBDIR, destinationDir, exportStill, namesIn, plannedFileName,
+  CLIPBOARD_SUBDIR, destinationDir, exportStill, insideClipboardCache, namesIn, plannedFileName,
   resolveExportOptions,
 } from "../src/still-io.js";
 import { DEFAULT_STILL_SETTINGS, type StillSettings } from "../src/settings.js";
@@ -517,5 +517,30 @@ describe("what a caller may decide about an export (STC-293)", () => {
   test("a flatten colour is carried through only when one was chosen", () => {
     expect(resolveExportOptions(stored, {}).flattenColor).toBeUndefined();
     expect(resolveExportOptions(stored, { flattenColor: "#ff0000" }).flattenColor).toBe("#ff0000");
+  });
+});
+
+describe("insideClipboardCache (still:startDrag's guard)", () => {
+  const temp = "/private/var/folders/xx/T";
+  const cache = join(temp, CLIPBOARD_SUBDIR);
+
+  test("a file in the cache, or below it, passes", () => {
+    expect(insideClipboardCache(temp, join(cache, "Shot 2026-12-08.png"))).toBe(true);
+    expect(insideClipboardCache(temp, join(cache, "a", "b.png"))).toBe(true);
+  });
+
+  test("the cache itself, a sibling, the temp dir, and anywhere else do not", () => {
+    expect(insideClipboardCache(temp, cache)).toBe(false);
+    expect(insideClipboardCache(temp, `${cache}-evil/x.png`)).toBe(false);
+    expect(insideClipboardCache(temp, join(temp, "x.png"))).toBe(false);
+    expect(insideClipboardCache(temp, "/etc/hosts")).toBe(false);
+    expect(insideClipboardCache(temp, join(homedir(), "Documents", "x.png"))).toBe(false);
+  });
+
+  test("a .. segment cannot climb out, and junk is refused", () => {
+    expect(insideClipboardCache(temp, join(cache, "..", "..", "x.png"))).toBe(false);
+    expect(insideClipboardCache(temp, `${cache}/../x.png`)).toBe(false);
+    expect(insideClipboardCache(temp, "")).toBe(false);
+    expect(insideClipboardCache(temp, 42 as unknown as string)).toBe(false);
   });
 });

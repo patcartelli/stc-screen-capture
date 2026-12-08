@@ -19,7 +19,7 @@ import {
 } from "./thumbnail-menu.js";
 import { playShutter } from "./shutter.js";
 import {
-  CLIPBOARD_SUBDIR, exportStill, plannedFileName, resolveExportOptions,
+  CLIPBOARD_SUBDIR, exportStill, insideClipboardCache, plannedFileName, resolveExportOptions,
   type CompositedStill, type ExportTarget,
 } from "./still-io.js";
 import { colorSpaceFor, type ExportOptions } from "@transform/still-export.js";
@@ -3948,10 +3948,12 @@ ipcMain.handle("still:dragFile", async (_e, req: {
  */
 ipcMain.on("still:startDrag", (e, file: string) => {
   if (typeof file !== "string" || !existsSync(file)) return;
-  // STC-665: the siblings check the capture root; a renderer must not be able
-  // to start a drag of an arbitrary file.
+  // STC-665: a renderer must not be able to start a drag of an arbitrary
+  // file. The drag-out's own file is in the clipboard cache (`still:dragFile`
+  // writes it there), which the capture root alone refused.
   const { saveFolder } = readSettings(app.getPath("userData"));
-  if (!insideCaptureRoot(process.env, saveFolder, file)) return;
+  if (!insideClipboardCache(app.getPath("temp"), file)
+      && !insideCaptureRoot(process.env, saveFolder, file)) return;
   // macOS refuses an empty drag icon. Built from the file being dragged, so
   // what the cursor carries is what will land.
   const icon = nativeImage.createFromPath(file).resize({ width: 128 });
