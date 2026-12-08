@@ -9,17 +9,13 @@ data**: no section has been seen in the running editor, and no e2e has run
 locally. The ticket's done criterion is Patrick's sign-off on a screenshot of
 each section next to its frame.
 
-**Branch.** None of this is on `master` yet. It is five stacked draft PRs; run
-from the top one, which contains all of them:
+**Branch.** Run from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-604-frame-section
+git checkout master && git pull
 npm ci && npm run app:start
 ```
-
-(#407 Audio → #408 Camera → #409 Zoom → #410 Export → #411 Frame. Merge in that
-order, retargeting each to `master`. Once all are merged, say `master`.)
 
 Use a take with a mic **and** system audio, a camera, and recorded keys, so every
 section has something to show. Open it from the Library.

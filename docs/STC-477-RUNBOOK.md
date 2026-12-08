@@ -1,21 +1,15 @@
 # STC-477 runbook — the still editor's export, on a P3 Mac
 
-**Branch:** `accounts/stc-465-still-editor-export-fix` (PR #245) until it merges, then `master`.
+Run from `master`.
 §2 also uses `origin/master` as it was BEFORE this merged, as the control.
 
 ```
 git fetch origin
-git checkout accounts/stc-465-still-editor-export-fix
+git checkout master && git pull
 npm ci
 ```
 
-If git says the branch "is already used by worktree at …", an agent's worktree
-holds it: `cd` there and run everything from that folder instead (`npm ci`
-there too — a fresh worktree's `node_modules` is empty, and would otherwise
-quietly borrow your main checkout's).
-
-**Keep a copy of this file open somewhere else before §2.** It exists only on
-this branch until it merges, and §2 checks out the pre-fix build, which does
+**Keep a copy of this file open somewhere else before §2.** §2 checks out the pre-fix build, which does
 not have it (or the compare script — §2 switches back before running that).
 
 ## What this settles, and what CI already did
@@ -144,10 +138,10 @@ it instead: `git checkout --detach "$(git log origin/master --grep='(#245)' --fo
 3. Open the library, open that still (it opens the still editor), press
    **Save** (⌘S). Do not draw a box, change the mode, or touch anything else.
    (Editor save = file 2.)
-4. Quit Capture, go back to the branch (the script lives there), and compare:
+4. Quit Capture, go back to `master` (the script lives there), and compare:
 
 ```
-git checkout accounts/stc-465-still-editor-export-fix
+git checkout master && git pull
 node scripts/compare-still-exports.mjs --dir "$SAVE"
 ```
 

@@ -1,9 +1,9 @@
 # STC-572 runbook: Capture Text (OCR)
 
-Run from branch `accounts/stc-572-capture-text-ocr` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-572-capture-text-ocr
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

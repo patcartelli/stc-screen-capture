@@ -1,10 +1,10 @@
 # STC-487 — recordings get the panel (STC-392 Phase B)
 
-**Not on `master` yet.** Run this from `accounts/stc-487-recordings-get-the-panel`:
+Run this from `master`:
 
 ```
-git fetch origin accounts/stc-487-recordings-get-the-panel
-git checkout accounts/stc-487-recordings-get-the-panel
+git fetch origin
+git checkout master && git pull
 npm ci
 npm run app:start
 ```

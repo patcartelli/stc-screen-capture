@@ -1,10 +1,10 @@
 # STC-238 runbook — the fault-injection soak
 
-**Branch:** `accounts/stc-238-fault-injection-soak-harness`. **Not on `master` yet**, so run it from the branch:
+Run it from `master`:
 
 ```
 git fetch origin
-git checkout accounts/stc-238-fault-injection-soak-harness
+git checkout master && git pull
 npm ci
 helper/build.sh
 ```

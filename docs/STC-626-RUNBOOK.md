@@ -1,9 +1,9 @@
 # STC-626 runbook: video window takes wear the four looks
 
-Not on `master` yet. Run from `accounts/stc-626-video-window-looks` until it merges.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-626-video-window-looks && git pull && npm ci && helper/build.sh && npm run app:start
+git fetch origin && git checkout master && git pull && npm ci && helper/build.sh && npm run app:start
 ```
 
 Before each take, set the look in Settings > Capture > Window look. Record a real window, stop, press Edit.

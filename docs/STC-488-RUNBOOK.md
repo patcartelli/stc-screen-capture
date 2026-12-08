@@ -1,9 +1,9 @@
 # STC-488 runbook — copying a recording
 
-Run from branch `accounts/stc-488-copy-recording` (not on `master` yet), in its worktree or a fresh checkout, until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-488-copy-recording
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

@@ -1,7 +1,6 @@
 # STC-471 runbook — region and window takes place the cursor through their scope
 
-Run from branch `accounts/stc-471-region-and-window-takes-place-the-cursor-as-if-the-whole`
-(not on `master` until merged).
+Run from `master`.
 
 What changed: `spaces.ts`'s `scopedDisplay` narrows the display to the take's
 `anchors.scope` (origin and point size); `geometryAt` returns it as `shown`;

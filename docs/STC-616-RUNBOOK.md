@@ -1,9 +1,9 @@
 # STC-616 runbook — Copy to clipboard in the editor
 
-Run from branch `accounts/stc-616-editor-export-copy-to-clipboard` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-616-editor-export-copy-to-clipboard
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

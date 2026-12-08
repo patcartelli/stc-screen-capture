@@ -1,9 +1,9 @@
 # STC-461 — customizable camera PiP: what to run on the Mac
 
-**Until it merges, run this from `accounts/stc-461-customize-pip-webcam-image`; once it has merged, run it from `master`.** Run from a `master` that predates the merge, the runbook is absent and the app is the OLD build.
+**Run this from `master`.**
 
 ```
-git fetch && git checkout accounts/stc-461-customize-pip-webcam-image && helper/build.sh && npm run app:start
+git fetch && git checkout master && git pull && helper/build.sh && npm run app:start
 ```
 
 Spec: `docs/superpowers/specs/2026-10-02-stc-461-pip-customize-design.md` (amended while planning; the three amendments are in the ticket-log row). Plan: `docs/superpowers/plans/2026-10-02-stc-461-pip-customize.md`.

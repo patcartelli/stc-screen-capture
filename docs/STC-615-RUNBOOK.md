@@ -1,9 +1,9 @@
 # STC-615 runbook — GIF as the editor's export Type
 
-Stacked on STC-616 (PR #427). Run from branch `accounts/stc-615-editor-export-choose-gif-as-the-output-type` (not on `master` yet) until both merge. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-615-editor-export-choose-gif-as-the-output-type
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

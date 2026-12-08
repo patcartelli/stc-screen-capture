@@ -1,10 +1,9 @@
 # STC-599 runbook: the still editor's background picker
 
-Run from branch `accounts/stc-599-screenshot-backgrounds-expose-the-existing-modes-with-video`
-(not on `master` yet).
+Run from `master`.
 
 ```
-git fetch origin && git checkout accounts/stc-599-screenshot-backgrounds-expose-the-existing-modes-with-video
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:start
 ```
 

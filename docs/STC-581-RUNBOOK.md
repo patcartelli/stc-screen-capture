@@ -5,10 +5,10 @@ CSS glass title bar, built to Capture SK 016's Settings frames and its "Row
 pattern spec". It replaces the library's slide-over sheet. What each control
 writes is unchanged: the same handlers and the same `settings.json` fields.
 
-Run it from `claude/brave-brown-z2zjmb` until the PR merges, then from `master`:
+Run it from `master`:
 
 ```
-git fetch origin claude/brave-brown-z2zjmb && git checkout claude/brave-brown-z2zjmb
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:start
 ```
 

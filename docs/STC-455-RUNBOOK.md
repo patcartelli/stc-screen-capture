@@ -1,10 +1,10 @@
 # STC-455 — clean narration: what to run on the Mac
 
-**Run this from the branch, not `master`, until it merges:**
+**Run this from `master`:**
 
 ```
-git fetch origin claude/optimistic-ride-ed374b
-git checkout claude/optimistic-ride-ed374b && git pull
+git fetch origin
+git checkout master && git pull
 npm install
 npm run app:start          # §4 only; §1–§3 need no build
 ```

@@ -1,11 +1,10 @@
 # STC-562 runbook — a camera gap no longer costs the take its camera
 
-**Branch:** `accounts/stc-562-camera-hold-frame` (not on `master` yet; run it from that
-branch until it merges). STC-561 (#351), which it builds on, is on `master`.
+Run from `master`.
 
 ```
 git fetch origin
-git checkout accounts/stc-562-camera-hold-frame
+git checkout master && git pull
 npm ci
 helper/build.sh
 ```

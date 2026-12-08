@@ -1,6 +1,6 @@
 # STC-657 runbook: a packaged build ignores the test seams
 
-Run from branch `accounts/stc-657-test-seams-are-live-in-the-packaged-app` until it merges, then `master`.
+Run from `master`.
 
 **Not run on a Mac.** Written and unit-tested on Linux. The three fuse checks and the signed-build check can only be settled on a packaged build.
 
@@ -15,7 +15,7 @@ Run from branch `accounts/stc-657-test-seams-are-live-in-the-packaged-app` until
 ## Build
 
 ```bash
-git fetch origin && git checkout accounts/stc-657-test-seams-are-live-in-the-packaged-app
+git fetch origin && git checkout master && git pull
 npm ci && npm run app:package
 ```
 

@@ -1,10 +1,9 @@
 # STC-460 — the Audio pane: what to look at and feel on the Mac
 
-**Not on `master` yet: run it from the PR branch**
-`accounts/stc-460-improve-the-editors-audio-pane-polish-level-meters-slider`.
+**Run it from `master`.**
 
 ```
-git fetch origin && git checkout accounts/stc-460-improve-the-editors-audio-pane-polish-level-meters-slider
+git fetch origin && git checkout master && git pull
 npm install && npm run app:start
 ```
 

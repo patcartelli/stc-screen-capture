@@ -1,8 +1,6 @@
 # STC-482 runbook — a window that moves mid-take keeps the cursor on target
 
-Stacked on PR 253 (STC-471). Run from branch
-`accounts/stc-482-a-window-that-moves-mid-take-misplaces-the-cursor-record-a`
-(not on `master` until 253 and this merge). Rebuild the helper first: `helper/build.sh`.
+Run from `master`. Rebuild the helper first: `helper/build.sh`.
 
 What changed: for a window-scope take the helper samples the window's origin at
 30 Hz and writes `scope.window.track` (anchors v8) only if the window moved.

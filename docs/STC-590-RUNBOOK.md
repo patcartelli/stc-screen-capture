@@ -1,10 +1,10 @@
 # Mic and system audio start after the screen — measure first (STC-590)
 
-**Not on `master` until its PR merges: run it from `accounts/stc-590-audio-start-timings`.**
+**Run it from `master`.**
 
 ```
-git fetch origin accounts/stc-590-audio-start-timings
-git switch --detach origin/accounts/stc-590-audio-start-timings
+git fetch origin
+git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 
@@ -50,11 +50,11 @@ First arrival minus open cost is ~250 ms for both, which is when the display str
 
 A start that fails after the audio opened (`startStream` error or throw) calls `abandonAudioTracks`, which marks the session stopping, so an open still in flight closes itself on arrival, and stops what is already open. Nothing else would: `stop()` is never run for a session that never started.
 
-## Run on the Mac (from `accounts/stc-590-parallel-audio-start` until it merges)
+## Run on the Mac (from `master`)
 
 ```
-git fetch origin accounts/stc-590-parallel-audio-start
-git switch --detach origin/accounts/stc-590-parallel-audio-start
+git fetch origin
+git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

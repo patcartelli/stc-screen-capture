@@ -1,7 +1,6 @@
 # STC-620 runbook — the Zoom lane's curve resolution
 
-Run from `accounts/stc-620-zoom-lane-curve-resolution` until it merges (not on
-`master` yet). Quit any running Capture first (⌘Q): Electron keeps one instance and a
+Run from `master`. Quit any running Capture first (⌘Q): Electron keeps one instance and a
 second launch hands off to the old build. Then, from that checkout:
 
 ```

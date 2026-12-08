@@ -1,11 +1,11 @@
 # STC-674 runbook: a click on the pill is not a click in the take
 
-Not on `master` yet. Run from branch `accounts/stc-674-pill-clicks-helper` until it merges, then `master`.
+Run from `master`.
 
 **Run on the Mac 2026-11-13 (Patrick), window takes only: takes 1, 2 and 4 pass.** Pill clicks, a pill drag and the Stop click left no press in `events.json`; real window clicks did. Take 3 was recorded as a window take, so **a display take is still unrun**. Take 4 found STC-678: a click on Capture's menu-bar menu over the window is recorded.
 
 ```bash
-cd ~/dev/stc-screen-recorder && git fetch origin && git checkout --detach origin/accounts/stc-674-pill-clicks-helper && helper/build.sh && npm run app:start
+cd ~/dev/stc-screen-recorder && git fetch origin && git checkout master && git pull && helper/build.sh && npm run app:start
 ```
 
 The helper must be rebuilt (`helper/build.sh` above): `app:start` does not rebuild it.

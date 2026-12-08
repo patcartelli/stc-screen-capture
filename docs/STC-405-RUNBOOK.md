@@ -1,11 +1,10 @@
 # STC-405 — auto-zoom against a live screen share
 
-Run this from the branch `accounts/stc-405-test-auto-zoom-against-a-live-screen-share`
-(**not on `master` yet**). The audit script and its tests live only there.
+Run this from `master`.
 
 ```
 git fetch origin
-git checkout accounts/stc-405-test-auto-zoom-against-a-live-screen-share
+git checkout master && git pull
 npm ci
 ```
 

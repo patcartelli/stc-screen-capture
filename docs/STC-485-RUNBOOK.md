@@ -1,6 +1,6 @@
 # STC-485 — mic.m4a full of noise: what to run on the Mac
 
-Branch: `accounts/stc-485-mic-noise` until it merges, then `master`.
+Run from `master`.
 
 ## What changed, and what is still unknown
 

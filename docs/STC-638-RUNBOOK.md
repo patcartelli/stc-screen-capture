@@ -1,9 +1,9 @@
 # STC-638 runbook — the camera menu's live view
 
-Run from the branch (not on `master` yet):
+Run from `master`:
 
 ```
-cd /Users/pcartelli/dev/stc-screen-recorder/.claude/worktrees/stc-638-spike
+cd ~/dev/stc-screen-recorder && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 
@@ -29,7 +29,7 @@ Start a recording (hotkey or menu bar), draw an area, open the options bar. Answ
 
 **Settings > Camera (slice 3)**
 
-Run from `accounts/stc-638-settings-camera-live-view` (not on `master` yet): `helper/build.sh && npm run app:start`, then open Settings > Camera.
+Run from `master`: `helper/build.sh && npm run app:start`, then open Settings > Camera.
 
 13. The little camera box on the sample screen shows **you**, not a silhouette, about 3 s after you open the pane (a USB camera). Yes / no
 14. Switch to another pane (or click another app): the picture goes and the camera's light goes off. Come back: it returns. Yes / no

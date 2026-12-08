@@ -1,9 +1,9 @@
 # STC-495 runbook — Copy a recording instantly
 
-Run from branch `accounts/stc-495-copy-instantly-background-render` (not on `master` yet) until it merges. Then `master`.
+Run from `master`.
 
 ```bash
-git fetch origin && git checkout accounts/stc-495-copy-instantly-background-render
+git fetch origin && git checkout master && git pull
 helper/build.sh && npm run app:start
 ```
 

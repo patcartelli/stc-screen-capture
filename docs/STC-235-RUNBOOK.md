@@ -9,21 +9,15 @@ the grant test only got as far as `SKIP-GRANT` (`-3801`, "The user declined
 TCCs…") — see §0. Everything below this line is still owed to a machine that
 holds the grant. Nothing here has been watched.
 
-## Branch — both PRs are unmerged
+## Branch
 
-Run this from `accounts/stc-235-helper`, stacked on PR 1's
-`accounts/stc-235-display-hot-swap`. Neither has merged yet (Controller
-Ruling 2: PR 1 opened, not merged; the helper work is a stacked branch).
+Run this from `master`.
 
 ```
 git fetch origin
-git checkout accounts/stc-235-helper
+git checkout master
 git pull
 ```
-
-If PR 1 has since merged into `master` and PR 2 (this branch) has not, rebase
-onto `master` before running any of this rather than assuming the stack is
-still current — check `git log --oneline -5` matches what you expect first.
 
 ## 0. Build and the grant
 

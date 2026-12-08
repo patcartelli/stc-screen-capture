@@ -1,6 +1,6 @@
 # STC-444 runbook — the editor's header row, timeline, share and bookmarks (all 4 slices)
 
-**Run from:** `claude/fervent-goodall-rkautv` (PR #217). Until that PR merges, this runbook is not on `master`.
+**Run from:** `master`.
 
 **Result, 2026-09-24:** Patrick ran every item on real hardware and approved all seven of slice 1's original checks. Separately, the design still differed from his Figma mockups. That gap was closed from the Figma file itself, not from the screenshots on the ticket, through several rounds of HTML variant comparisons — each slice below names which comparison and which picks came from it.
 
