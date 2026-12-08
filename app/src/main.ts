@@ -19,7 +19,7 @@ import {
 } from "./thumbnail-menu.js";
 import { playShutter } from "./shutter.js";
 import {
-  CLIPBOARD_SUBDIR, exportStill, plannedFileName, resolveExportOptions,
+  CLIPBOARD_SUBDIR, exportStill, insideClipboardCache, plannedFileName, resolveExportOptions,
   type CompositedStill, type ExportTarget,
 } from "./still-io.js";
 import { colorSpaceFor, type ExportOptions } from "@transform/still-export.js";
@@ -64,7 +64,7 @@ import { readOptionalTakeFile } from "./take-read.js";
 import { readFile, writeFile, stat, open, copyFile, rm, mkdir, readdir, rename } from "node:fs/promises";
 import { HelperSupervisor } from "./supervisor.js";
 import type { HelperLine } from "./helper-client.js";
-import { newTakeDir, takesRoot, setTakeLabel, insideTakesRoot, duplicateTake, renameCapture } from "./takes.js";
+import { takesRoot, setTakeLabel, insideTakesRoot, duplicateTake, renameCapture } from "./takes.js";
 import { importImage, IMPORT_FILTER } from "./image-import.js";
 import { OPEN_IMAGE_LABEL } from "./tray-menu.js";
 import {
@@ -74,7 +74,7 @@ import {
 } from "./temp-takes.js";
 import { recordRefusalText, stillNoticeText } from "./refusals.js";
 import { reclaimPrompt, reclaimResult } from "./reclaim.js";
-import { listTakes, listLibrary, THUMBNAIL_FILE, scanFinishedFilesAt, findBuriedExport,
+import { listLibrary, THUMBNAIL_FILE, scanFinishedFilesAt, findBuriedExport,
          recordingDurationMs, recordingScopeLabel, GIF_EXTENSION, GIF_PROBE_MAX_BYTES } from "./library.js";
 import { POSTER_FILE, type LibraryItem } from "./library-items.js";
 import { PRODUCT_NAME, LEGACY_APP_DIR_NAME, productStamp } from "./product.js";
@@ -106,7 +106,7 @@ import type { MicInfo } from "./mic-devices.js";
 import type { DeviceLike } from "./device-picker.js";
 import { PendingTrash, TRASH_COMMIT_AT_QUIT_MS } from "./pending-trash.js";
 import { showUndoToast, showMessageToast, hideToast, closeToastsForQuit } from "./toast-window.js";
-import { noteAppQuitting, setBoundsUnlessClosing } from "./window-geometry.js";
+import { noteAppQuitting } from "./window-geometry.js";
 import {
   libraryBounds, clampSize, LIBRARY_MIN_SIZE, type Rect,
 } from "./window-size.js";
@@ -850,7 +850,6 @@ function startSupervisor(): void {
     cameraLogBucket = bucket;
     console.log(`[camera] ${s.cameraFrames} frames at ${(s.elapsedMs / 1000).toFixed(1)}s`);
   });
-  sup.on("respawned", (i) => send("helper:respawned", i));
   sup.on("gave-up", (i) => send("helper:gave-up", i));
   // The helper died mid-take (STC-530). Since the helper keeps anchors.partial.json current,
   // what it wrote up to ~2 s before can be finished into an ordinary take and put up as its
@@ -861,10 +860,8 @@ function startSupervisor(): void {
   // Stopped cleanly without being asked — the take is intact, unlike a loss.
   // Still in TEMP storage (STC-487): a stop never promotes, so `dir` is a temp
   // path and nothing is in the library yet. The panel `take-ended` puts up is
-  // where it gets decided on.
-  sup.on("recording-ended", (i) => send("helper:recording-ended", i));
-  // STC-531: the renderer no longer toasts a helper-decided stop; the take's
-  // panel says why. A stop with no take directory has no panel to say it, so
+  // where it gets decided on. STC-531: the renderer no longer hears of a
+  // helper-decided stop at all; the take's panel says why. A stop with no take directory has no panel to say it, so
   // that one alone is still a toast — the bare cause, or the bare reason.
   sup.on("recording-ended", (i) => {
     if (quitting || typeof i?.dir === "string") return;
@@ -877,20 +874,17 @@ function startSupervisor(): void {
   sup.on("helper:warning", (l) => send("helper:warning", l));
   // STC-287. The camera opens off the critical path (deliberately — see
   // Capture.swift), so it goes live a second or so AFTER recording starts. The
-  // helper has always announced that; nothing was listening, so the user's only
-  // evidence the camera worked was a PiP appearing ~1.4 s into playback, which
-  // reads as a glitch rather than as the camera starting.
+  // helper announces it; main logs it, and no window is told (the pill and the
+  // panel carry what the user sees of a camera).
   sup.on("helper:camera-started", (l) => {
     // Where the camera's open went and whether the pre-Record warm-up was used, in the
     // terminal where the heartbeat's `[camera] N frames` lines already are.
     console.log(`[camera] started: ${JSON.stringify((l as any).timings ?? {})}`);
-    send("helper:camera-started", l);
   });
   // STC-233: same reasoning, one device over — the mic also opens off the
   // critical path (MicCapture.swift) and reports separately once it resolves.
   sup.on("helper:mic-started", (l) => {
     console.log(`[mic] started: ${JSON.stringify((l as any).timings ?? {})}`);   // STC-590
-    send("helper:mic-started", l);
   });
   // STC-590: each audio track's first sample against the screen's first frame (ms from t0).
   sup.on("helper:audio-first-sample", (l) => {
@@ -1822,21 +1816,18 @@ async function reclaimSpace(parent: BrowserWindow | undefined = win): Promise<{ 
  * `libraryWindow` (STC-560) the same way: an echo would put back the place the
  * window had when the sheet loaded, over the one its `close` just wrote.
  * `lastBackgroundLook` (STC-628) the same: it is written when a shot is made.
+ *
+ * `share.destination` is main's for `saveFolder`'s reason (STC-242): it is a
+ * folder in the user's own site repo, and a renderer that could name it could
+ * make this process copy a file anywhere it liked. `share:chooseDestination`
+ * sets it from a native picker; the embed template stays settable here.
+ *
+ * `shortcuts` is main's because the registered global shortcuts follow it:
+ * `shortcuts:set`/`shortcuts:reset` register and then store, and a patch here
+ * would store keys nothing registered.
  */
 ipcMain.handle("recorder:setSettings", async (e, patch: Partial<Settings>): Promise<Settings> => {
   const clean: Partial<Settings> = stripMainOnly(patch);
-  if (clean.share) {
-    // Same rule, same reason (STC-242): `share.destination` is a folder in the
-    // user's own site repo, and a renderer that could name it could make this
-    // process copy a file anywhere it liked. `share:chooseDestination` sets it
-    // from a native picker — a person choosing — and the embed template,
-    // which decides only what text is offered for pasting, stays settable
-    // from the preferences UI like any other field. (The slug moved off this
-    // object entirely in STC-444 slice 3 — it is per-take now, on the
-    // project — so there is nothing else here to guard.)
-    const { destination: _mainsAlone, ...rest } = clean.share;
-    clean.share = rest as Partial<Settings>["share"];
-  }
   const saved = writeSettings(app.getPath("userData"), clean);
   // Applies right away, no relaunch (STC-502).
   if (clean.iconPlacement !== undefined) reconcileIcons();
@@ -1845,11 +1836,6 @@ ipcMain.handle("recorder:setSettings", async (e, patch: Partial<Settings>): Prom
   // after the editor's "Use as default"). The writer already shows its own.
   settingsWrittenBy(e.sender);
   return saved;
-});
-
-ipcMain.handle("recorder:devices", async () => {
-  if (!sup) throw new Error("supervisor not running");
-  return sup.devices();
 });
 
 ipcMain.handle("recorder:status", async () => ({
@@ -2314,9 +2300,7 @@ function windowsFromReply(r: HelperLine): WindowInfo[] {
 
 /**
  * The mics AND cameras the bar can offer, from ONE `sup.devices()` call
- * (STC-456) — the same call the window's mic and camera pickers already make
- * through `recorder:devices`, and the same `mics`/`cameras` shapes they
- * already read. A second enumeration, or two separate ones here, would be
+ * (STC-456). A second enumeration, or two separate ones here, would be
  * two answers to one question — and STC-233 already records a CoreAudio
  * enumeration stalling, which is reason enough not to ask twice.
  *
@@ -3076,9 +3060,6 @@ ipcMain.handle("still:duplicate", async (_e, dir: string) => {
   const dest = await duplicateTake(process.env, saveFolder, dir, THUMBNAIL_FILE);
   return { ok: true, dir: dest };
 });
-
-ipcMain.handle("recorder:takes", async () =>
-  listTakes(process.env, readSettings(app.getPath("userData")).saveFolder));
 
 /**
  * Rename a capture (STC-413) — the file IS the name now. `file` wins when
@@ -3964,10 +3945,12 @@ ipcMain.handle("still:dragFile", async (_e, req: {
  */
 ipcMain.on("still:startDrag", (e, file: string) => {
   if (typeof file !== "string" || !existsSync(file)) return;
-  // STC-665: the siblings check the capture root; a renderer must not be able
-  // to start a drag of an arbitrary file.
+  // STC-665: a renderer must not be able to start a drag of an arbitrary
+  // file. The drag-out's own file is in the clipboard cache (`still:dragFile`
+  // writes it there), which the capture root alone refused.
   const { saveFolder } = readSettings(app.getPath("userData"));
-  if (!insideCaptureRoot(process.env, saveFolder, file)) return;
+  if (!insideClipboardCache(app.getPath("temp"), file)
+      && !insideCaptureRoot(process.env, saveFolder, file)) return;
   // macOS refuses an empty drag icon. Built from the file being dragged, so
   // what the cursor carries is what will land.
   const icon = nativeImage.createFromPath(file).resize({ width: 128 });

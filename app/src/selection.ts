@@ -392,10 +392,6 @@ export function dominantDisplay(r: Rect, displays: DisplayInfo[]): DisplayInfo |
   return best;
 }
 
-export function displayContaining(p: Point, displays: DisplayInfo[]): DisplayInfo | undefined {
-  return displays.find((d) => rectContains(d.bounds, p));
-}
-
 /** GLOBAL → that display's own points. Assumes `r` overlaps `d`. */
 export function toDisplayLocal(r: Rect, d: DisplayInfo): Rect {
   return rectToDisplayLocal(r, d.bounds);

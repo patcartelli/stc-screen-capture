@@ -2,15 +2,6 @@
  * The Library window (STC-584): the library, the Settings gear, the helper's
  * diagnostics strip, and anything that went wrong stated plainly.
  */
-interface DisplayInfo {
-  id: number; main: boolean; name?: string;
-  pointW: number; pointH: number; pixelW: number; pixelH: number;
-  originX?: number; originY?: number;
-}
-/** STC-414. Mirrors Watchers.enumerateDevices's own "cameras" shape — name, uid and (STC-479) virtual; no bluetooth. */
-interface CameraInfo {
-  name: string; uid: string; virtual?: boolean;
-}
 interface StillSettingsView {
   format: string; quality: number; scale: string;
   stripMetadata: boolean; template: string;
@@ -21,7 +12,6 @@ interface ThumbnailSettingsView {
 }
 interface AppSettings {
   camera: boolean;
-  displayId: number | null;
   /** STC-233. null means no mic — never "automatic". */
   micDeviceUid: string | null;
   /** STC-414. null means automatic (the helper's own ranking) — unlike micDeviceUid. */
@@ -52,11 +42,6 @@ interface AppSettings {
   /** STC-395: what a recording's GIF is converted with. */
   gif: GifSettings;
 }
-interface Take {
-  dir: string; name: string; durationMs: number;
-  width: number; height: number; events: number; bytes: number; label?: string;
-  camera?: { present: boolean; device?: string; pipStartsAfterMs: number };
-}
 interface StillResult {
   ok: boolean; cancelled?: boolean; dir?: string; kind?: string;
   file?: string; shot?: any; warning?: string; code?: string; detail?: string;
@@ -65,12 +50,7 @@ interface StillResult {
 declare const recorder: {
   getSettings: () => Promise<AppSettings>;
   setSettings: (p: Partial<AppSettings>) => Promise<AppSettings>;
-  devices(): Promise<{
-    displays?: DisplayInfo[]; mics?: MicInfo[]; cameras?: CameraInfo[];
-    stalled?: boolean; detail?: string;
-  }>;
   status(): Promise<{ state: string; pid?: number }>;
-  takes(): Promise<{ takes: Take[]; invalid: { name: string; reason: string }[] }>;
   library(filter?: string): Promise<LibraryList>;
   writeThumbnail(dir: string, bytes: ArrayBuffer): Promise<boolean>;
   getFrame(dir: string, name: string): Promise<ArrayBuffer>;
@@ -116,7 +96,7 @@ declare const recorder: {
 
 import type { IconPlacement } from "./icon-placement.js";
 import {
-  formatAccelerator, type BindableAction, type ShotAction, type ShortcutReport, type Shortcuts,
+  formatAccelerator, type ShotAction, type ShortcutReport, type Shortcuts,
 } from "./hotkeys.js";
 import {
   renderLibrary, renderControls, renderPlaceholderOnly, showUpdating, installOverflowDismissal,
@@ -136,7 +116,6 @@ import type { GifSettings } from "@transform/gif-options";
 import { PERMISSION_ACTION_LABELS, type Grant, type PermissionsState, type RowAction } from "./permissions.js";
 import { iconSvg } from "./icons.js";
 import type { ToastInput } from "./toast-message.js";
-import type { MicInfo } from "./mic-devices.js";
 import type { PipStyle } from "@transform/pip-style.js";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -343,7 +322,7 @@ const RECORDING_FAULTS: Record<string, string> = {
 /**
  * Emitted by the helper's watchers whenever ANY display changes, recording or
  * not — alone it is not worth an alert. A take the display change ENDS says so
- * through `helper:recording-ended` and the take's panel (`stop-copy.ts`'s `display-reconfigured`
+ * through the take's panel (`stop-copy.ts`'s `display-reconfigured`
  * / `region-out-of-bounds`); one it survives (STC-235) sends `display-refit`,
  * which is news, not a problem: the recording continues. The helper used to
  * send a separate `display-change-during-recording` warning before every such
@@ -410,13 +389,6 @@ recorder.on("helper:warning", (l) => {
   const text = RECORDING_FAULTS[code] ?? `The recorder reported a problem: ${code}`;
   alertUser(l.detail ? `${text}\n\n${l.detail}` : text);
 });
-
-const fmtDuration = (ms: number) => {
-  const total = Math.round(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-};
-const fmtSize = (b: number) =>
-  b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`;
 
 // ---- still capture preferences ---------------------------------------------
 //

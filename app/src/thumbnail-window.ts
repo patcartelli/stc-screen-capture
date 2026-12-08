@@ -456,12 +456,6 @@ export function takeFor(dir: string): PanelTake | undefined {
   return panels.find((p) => p.takeDir === dir)?.take;
 }
 
-/** Whether any panel is on screen right now, for tests. */
-export function thumbnailIsOpen(): boolean { return panels.length > 0; }
-
-/** How many are stacked right now, for tests. */
-export function thumbnailCount(): number { return panels.length; }
-
 /**
  * Directories of every panel still showing a take nobody has saved
  * (STC-392 D8) — what Task 5c's quit warning counts and what "Save All"

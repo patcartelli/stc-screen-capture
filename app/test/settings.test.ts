@@ -25,7 +25,7 @@ const dir = () => mkdtempSync(join(tmpdir(), "stc-settings-"));
 describe("the camera preference", () => {
   test("defaults to off when nothing has been saved", () => {
     expect(readSettings(dir()))
-      .toEqual({ camera: false, displayId: null, micDeviceUid: null, cameraDeviceUid: null,
+      .toEqual({ camera: false, micDeviceUid: null, cameraDeviceUid: null,
                  systemAudio: false, recordKeys: false, showClicks: true, pipStyle: DEFAULT_PIP_STYLE, previewMuted: false, framingGuides: false, capturePrimed: false, shortcutsOffered: 0, libraryWindow: null, previousAreas: NO_PREVIOUS_AREAS, windowShotLook: "wallpaper", lastBackgroundLook: null,
                  shortcuts: DEFAULT_SHORTCUTS,
                  shutterSound: true, countdownMs: DEFAULT_COUNTDOWN_MS,
@@ -67,7 +67,7 @@ describe("the camera preference", () => {
     const d = dir();
     writeSettings(d, { camera: true, nonsense: 1 } as never);
     expect(JSON.parse(readFileSync(join(d, "settings.json"), "utf8")))
-      .toEqual({ camera: true, displayId: null, micDeviceUid: null, cameraDeviceUid: null,
+      .toEqual({ camera: true, micDeviceUid: null, cameraDeviceUid: null,
                  systemAudio: false, recordKeys: false, showClicks: true, pipStyle: DEFAULT_PIP_STYLE, previewMuted: false, framingGuides: false, capturePrimed: false, shortcutsOffered: 0, libraryWindow: null, previousAreas: NO_PREVIOUS_AREAS, windowShotLook: "wallpaper", lastBackgroundLook: null,
                  shortcuts: DEFAULT_SHORTCUTS,
                  shutterSound: true, countdownMs: DEFAULT_COUNTDOWN_MS,
@@ -93,43 +93,19 @@ describe("the camera preference", () => {
   });
 });
 
-describe("the display preference (STC-247)", () => {
-  test("defaults to automatic — null, which start() turns into no displayId at all", () => {
-    expect(readSettings(dir()).displayId).toBeNull();
-    expect(DEFAULT_SETTINGS.displayId).toBeNull();
-  });
-
-  test("round-trips an id and clears back to automatic", () => {
+// `displayId` (STC-247) was stored and never read: a recording is scoped from
+// the overlay every time and a still from the pointer's display. A file
+// written by an older build still carries it; it must neither come back from
+// a read nor survive the next write.
+describe("the retired display preference", () => {
+  test("a stored displayId is not read and is dropped on the next write", () => {
     const d = dir();
-    writeSettings(d, { displayId: 69734662 });
-    expect(readSettings(d).displayId).toBe(69734662);
-    writeSettings(d, { displayId: null });
-    expect(readSettings(d).displayId).toBeNull();
-  });
-
-  // A display id is a CGDirectDisplayID: a positive integer. Anything else is
-  // not a choice, and passing it to the helper would be an error the user
-  // never asked for.
-  test("a value that is not a positive integer reads as automatic", () => {
-    const d = dir();
-    for (const bad of ["2", 0, -1, 1.5, true, {}]) {
-      writeFileSync(join(d, "settings.json"), JSON.stringify({ camera: false, displayId: bad }));
-      expect(readSettings(d).displayId, `displayId ${JSON.stringify(bad)}`).toBeNull();
-    }
-  });
-
-  test("a partial update leaves the display choice alone", () => {
-    const d = dir();
-    writeSettings(d, { displayId: 2 });
+    writeFileSync(join(d, "settings.json"), JSON.stringify({ camera: true, displayId: 69734662 }));
+    expect("displayId" in readSettings(d)).toBe(false);
     writeSettings(d, { camera: true });
-    expect(readSettings(d))
-      .toEqual({ camera: true, displayId: 2, micDeviceUid: null, cameraDeviceUid: null,
-                 systemAudio: false, recordKeys: false, showClicks: true, pipStyle: DEFAULT_PIP_STYLE, previewMuted: false, framingGuides: false, capturePrimed: false, shortcutsOffered: 0, libraryWindow: null, previousAreas: NO_PREVIOUS_AREAS, windowShotLook: "wallpaper", lastBackgroundLook: null,
-                 shortcuts: DEFAULT_SHORTCUTS,
-                 shutterSound: true, countdownMs: DEFAULT_COUNTDOWN_MS,
-                 still: DEFAULT_STILL_SETTINGS,
-                 thumbnail: DEFAULT_THUMBNAIL_SETTINGS, share: DEFAULT_SHARE_SETTINGS,
-                 saveFolder: null, showDiagnostics: false, libraryView: "grid", iconPlacement: "both", gif: DEFAULT_GIF_SETTINGS });
+    const onDisk = JSON.parse(readFileSync(join(d, "settings.json"), "utf8"));
+    expect("displayId" in onDisk).toBe(false);
+    expect(onDisk.camera).toBe(true);
   });
 });
 
@@ -914,5 +890,27 @@ describe("stripMainOnly (recorder:setSettings)", () => {
     });
     expect(out).toEqual({ windowShotLook: "background", previewMuted: true });
     expect(stripMainOnly(undefined)).toEqual({});
+  });
+
+  // The global shortcuts are registered by shortcuts:set / shortcuts:reset;
+  // a stored map nothing registered would say one thing and do another.
+  test("drops shortcuts", () => {
+    expect(stripMainOnly({ shortcuts: { ...DEFAULT_SHORTCUTS }, shutterSound: false }))
+      .toEqual({ shutterSound: false });
+  });
+
+  // STC-242: share.destination is where main copies a file; only the native
+  // picker sets it. The embed template is an ordinary preference.
+  test("drops share.destination and keeps the rest of share", () => {
+    expect(stripMainOnly({ share: { destination: "/etc", embedTemplate: "<x>" } }))
+      .toEqual({ share: { embedTemplate: "<x>" } });
+    expect(stripMainOnly({ share: { destination: "/etc" } as never })).toEqual({ share: {} });
+  });
+
+  test("does not modify the caller's patch", () => {
+    const patch = { share: { destination: "/etc", embedTemplate: "<x>" }, shortcuts: { ...DEFAULT_SHORTCUTS } };
+    stripMainOnly(patch);
+    expect(patch.share.destination).toBe("/etc");
+    expect(patch.shortcuts).toBeDefined();
   });
 });

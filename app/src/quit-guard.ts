@@ -32,9 +32,3 @@ export function quitDecision(input: { unhandled: number; systemInitiated: boolea
   if (input.unhandled === 0) return "quit";
   return "warn";
 }
-
-/**
- * What the warning dialog offers. `main.ts` is the only reader — see
- * `quitDecision`'s call site for what each does and does not do.
- */
-export type QuitChoice = "save-all" | "quit-anyway" | "cancel";

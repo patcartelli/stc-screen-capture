@@ -26,7 +26,11 @@
   "compilerOptions": {
     "lib": ["ES2022"],
     "types": ["node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // Unused locals and imports are errors in the SOURCE passes (this one and
+    // its twin). Not in tsconfig.json: that pass also covers the tests, which
+    // carry their own unused imports and are not held to this yet.
+    "noUnusedLocals": true
   },
   "include": ["app/src/**/*.ts", "harness/vite.config.ts", "vitest.*.ts"],
   "exclude": ["app/src/renderer.ts", "app/src/overlay.ts", "app/src/thumbnail-renderer.ts",

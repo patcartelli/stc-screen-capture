@@ -1,6 +1,6 @@
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import {
   DEFAULT_FLATTEN_COLOR, FORMATS, clampQuality, colorSpaceFor, metadataPlan, parseFormat,
   parseScale, planFileName, tokensFor,
@@ -135,6 +135,20 @@ export type SendExport = (params: Record<string, unknown>) => Promise<Record<str
  * this directory on its own schedule.
  */
 export const CLIPBOARD_SUBDIR = "stc-clipboard";
+
+/**
+ * Whether `file` is strictly inside the clipboard cache under `tempDir` (the
+ * caller's `app.getPath("temp")`). `still:startDrag` accepts this or the
+ * capture root and nothing else: the drag-out's file is written here by
+ * `still:dragFile`, and a renderer must not be able to hand the window server
+ * any other path. Resolved first, so a `..` segment cannot climb out.
+ */
+export function insideClipboardCache(tempDir: string, file: string): boolean {
+  if (typeof file !== "string" || file.length === 0) return false;
+  const root = resolve(tempDir, CLIPBOARD_SUBDIR);
+  const target = resolve(file);
+  return target !== root && (target + sep).startsWith(root + sep);
+}
 
 /**
  * Where the encoded file goes.
