@@ -9,6 +9,7 @@ import { checkWindowTrack, stabiliseEvents } from "./window-track.js";
 import { clicksOnTheRecording } from "./recorded-clicks.js";
 import { checkCaptureColour } from "./capture-colour.js";
 import { SessionLoadError } from "./session-error.js";
+import { ANCHORS_VERSIONS, EVENTS_VERSIONS, isAnchorsVersion, isEventsVersion } from "./anchors-version.js";
 
 /**
  * Turns a recorded session on disk into the Session the transform consumes.
@@ -267,6 +268,13 @@ function withoutEndedBy<T extends { endedBy?: unknown; stalledSpans?: unknown }>
   return rest as T;
 }
 
+/** "1, 2 or 3": a version list as the refusal messages spell it. */
+function versionList(versions: readonly number[]): string {
+  return versions.length < 2
+    ? versions.join("")
+    : `${versions.slice(0, -1).join(", ")} or ${versions[versions.length - 1]}`;
+}
+
 export async function loadSession(input: SessionInput): Promise<LoadedSession> {
   const { anchors, events } = input;
 
@@ -313,15 +321,8 @@ export async function loadSession(input: SessionInput): Promise<LoadedSession> {
   // v16 (STC-553) adds `stalledSpans` on `camera`: where a camera that had delivered frames
   // delivered none for 3 s or more. Checked in checkStalledSpans; render() hides the PiP
   // across each rather than holding the last frame (camera-gaps.ts).
-  if (
-    anchors?.version !== 1 && anchors?.version !== 2 && anchors?.version !== 3 &&
-    anchors?.version !== 4 && anchors?.version !== 5 && anchors?.version !== 6 &&
-    anchors?.version !== 7 && anchors?.version !== 8 && anchors?.version !== 9 &&
-    anchors?.version !== 10 && anchors?.version !== 11 && anchors?.version !== 12 &&
-    anchors?.version !== 13 && anchors?.version !== 14 && anchors?.version !== 15 &&
-    anchors?.version !== 16
-  ) {
-    throw new SessionLoadError(`anchors.json version ${anchors?.version} is not supported (expected 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 or 16)`);
+  if (!isAnchorsVersion(anchors?.version)) {
+    throw new SessionLoadError(`anchors.json version ${anchors?.version} is not supported (expected ${versionList(ANCHORS_VERSIONS)})`);
   }
   checkEndedBy(anchors);
   checkSilentSpans(anchors);
@@ -338,8 +339,8 @@ export async function loadSession(input: SessionInput): Promise<LoadedSession> {
   // events-3 (STC-419) adds keyboard COMMANDS. They are split out below into
   // session.keys: every cursor/zoom consumer reads x/y off session.events,
   // and a key has neither.
-  if (events?.version !== 1 && events?.version !== 2 && events?.version !== 3) {
-    throw new SessionLoadError(`events.json version ${events?.version} is not supported (expected 1, 2 or 3)`);
+  if (!isEventsVersion(events?.version)) {
+    throw new SessionLoadError(`events.json version ${events?.version} is not supported (expected ${versionList(EVENTS_VERSIONS)})`);
   }
   const pointerEvents: SessionEvent[] = [];
   const keyEvents: KeyEvent[] = [];

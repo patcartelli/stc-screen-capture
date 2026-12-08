@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { setTakeLabel } from "../src/takes.js";
 import { listTakes } from "../src/library.js";
 import { SUPPORTED_ANCHORS_VERSIONS } from "../src/library-items.js";
+import { ANCHORS_VERSIONS } from "@transform/anchors-version.js";
 
 let root: string;
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), "stc-lib-")); });
@@ -63,28 +64,16 @@ describe("listTakes — anchors version support (STC-262)", () => {
     expect(takes[0]!.name).toBe("2026-08-27_10-00-00");
   });
 
-  // The drift itself, pinned. These two gates live in different build units and
-  // cannot share a constant, so nothing but this test stops them separating
-  // again — which is exactly how STC-262 happened: one was widened, the other
-  // was not, and every test stayed green because the fixtures are all v1.
+  // The drift itself, pinned (STC-262: one gate was widened, the other was
+  // not). Both gates now read transform/src/anchors-version.ts's ONE list; this
+  // fails if either goes back to a copy of its own.
   test("the take scanner and the transform accept the same anchors versions", () => {
-    const repo = join(__dirname, "..", "..");
-    const takesSrc = readFileSync(join(repo, "app/src/library-items.ts"), "utf8");
-    const sessionSrc = readFileSync(join(repo, "transform/src/session.ts"), "utf8");
-
-    const listed = takesSrc.match(/SUPPORTED_ANCHORS_VERSIONS[^=]*=\s*\[([^\]]*)\]/)?.[1];
-    expect(listed, "SUPPORTED_ANCHORS_VERSIONS not found in app/src/library-items.ts — renamed?")
-      .toBeDefined();
-    const scanner = listed!.split(",").map((n) => Number(n.trim())).filter((n) => !Number.isNaN(n));
-
-    const guard = sessionSrc.match(/anchors\?\.version !== \d+(?:\s*&&\s*anchors\?\.version !== \d+)*/)?.[0];
-    expect(guard, "anchors version guard not found in transform/src/session.ts — rewritten?")
-      .toBeDefined();
-    const transform = [...guard!.matchAll(/!== (\d+)/g)].map((m) => Number(m[1]));
-
-    expect(scanner.slice().sort(),
-           `scanner accepts [${scanner}], transform accepts [${transform}]`)
-      .toEqual(transform.slice().sort());
+    expect(SUPPORTED_ANCHORS_VERSIONS, "library-items.ts must re-export ANCHORS_VERSIONS, not a copy")
+      .toBe(ANCHORS_VERSIONS);
+    const sessionSrc = readFileSync(join(__dirname, "..", "..", "transform/src/session.ts"), "utf8");
+    expect(sessionSrc, "session.ts must gate on isAnchorsVersion").toMatch(/isAnchorsVersion\(anchors\?\.version\)/);
+    expect(sessionSrc, "session.ts has a hand-written anchors version chain again")
+      .not.toMatch(/anchors\?\.version !== \d/);
   });
 
   // The two lists agreeing with EACH OTHER is not enough — that is exactly
