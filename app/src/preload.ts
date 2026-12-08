@@ -7,10 +7,8 @@ import { contextBridge, ipcRenderer } from "electron";
  */
 contextBridge.exposeInMainWorld("recorder", {
   status: () => ipcRenderer.invoke("recorder:status"),
-  devices: () => ipcRenderer.invoke("recorder:devices"),
   getSettings: () => ipcRenderer.invoke("recorder:getSettings"),
   setSettings: (patch: Record<string, unknown>) => ipcRenderer.invoke("recorder:setSettings", patch),
-  takes: () => ipcRenderer.invoke("recorder:takes"),
   // STC-413: the file IS the name now. `file` wins when present (a real
   // rename on disk); `dir` alone is the one remaining fallback, for a bundle
   // with no finished file yet to rename. Both pass through unresolved, the
@@ -77,9 +75,9 @@ contextBridge.exposeInMainWorld("recorder", {
   // Share (STC-242) moved to the editor window with the rest of the player —
   // see `editor-preload.ts`. This window has no take open to publish.
   on: (event: string, cb: (payload: any) => void) => {
-    const channels = ["helper:ready", "helper:stats", "helper:respawned",
-                      "helper:gave-up", "helper:recording-lost", "helper:recording-ended",
-                      "helper:warning", "helper:camera-started", "helper:mic-started",
+    const channels = ["helper:ready", "helper:stats",
+                      "helper:gave-up", "helper:recording-lost",
+                      "helper:warning",
                       // A capture the window did not ask for — a hotkey or the
                       // menu bar (STC-292). The shot is on disk either way;
                       // this is only so an open window stays truthful.

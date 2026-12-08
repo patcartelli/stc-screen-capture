@@ -956,8 +956,8 @@ export async function listLibrary(env: NodeJS.ProcessEnv, saveFolder: string | n
 /**
  * Recordings only — the phase-2 view of the same scan.
  *
- * Kept because the preview player, the export path and their tests are all
- * about recordings and have no business being handed stills. It is a FILTER
+ * No caller in the app now (the window's `recorder:takes` went with the
+ * Library rebuild); the tests that pin the scan's recording rules read it. It is a FILTER
  * over the one scan, never a second implementation: two scanners would be two
  * answers to "what is a take", which is exactly what the ticket's one-index
  * constraint forbids.
