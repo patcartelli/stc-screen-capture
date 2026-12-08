@@ -891,4 +891,26 @@ describe("stripMainOnly (recorder:setSettings)", () => {
     expect(out).toEqual({ windowShotLook: "background", previewMuted: true });
     expect(stripMainOnly(undefined)).toEqual({});
   });
+
+  // The global shortcuts are registered by shortcuts:set / shortcuts:reset;
+  // a stored map nothing registered would say one thing and do another.
+  test("drops shortcuts", () => {
+    expect(stripMainOnly({ shortcuts: { ...DEFAULT_SHORTCUTS }, shutterSound: false }))
+      .toEqual({ shutterSound: false });
+  });
+
+  // STC-242: share.destination is where main copies a file; only the native
+  // picker sets it. The embed template is an ordinary preference.
+  test("drops share.destination and keeps the rest of share", () => {
+    expect(stripMainOnly({ share: { destination: "/etc", embedTemplate: "<x>" } }))
+      .toEqual({ share: { embedTemplate: "<x>" } });
+    expect(stripMainOnly({ share: { destination: "/etc" } as never })).toEqual({ share: {} });
+  });
+
+  test("does not modify the caller's patch", () => {
+    const patch = { share: { destination: "/etc", embedTemplate: "<x>" }, shortcuts: { ...DEFAULT_SHORTCUTS } };
+    stripMainOnly(patch);
+    expect(patch.share.destination).toBe("/etc");
+    expect(patch.shortcuts).toBeDefined();
+  });
 });

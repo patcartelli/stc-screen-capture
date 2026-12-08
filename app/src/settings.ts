@@ -305,13 +305,25 @@ export function cleanShortcutsOffered(v: unknown): number {
 /**
  * `recorder:setSettings`'s first step: the keys only main writes. Destructured
  * rather than deleted, so each is named here and a reader can see exactly which
- * do not survive a renderer's patch.
+ * do not survive a renderer's patch. `main.ts`'s handler says why each one is
+ * main's.
+ *
+ * `shortcuts` is main's because the registered global shortcuts follow it:
+ * `shortcuts:set`/`shortcuts:reset` validate an accelerator, register it and
+ * then store it, and a patch here would store keys nothing registered.
+ * `share.destination` is main's because it names where main copies a file
+ * (STC-242); the rest of `share` (the embed template) stays settable.
  */
 export function stripMainOnly(patch: Partial<Settings> | undefined): Partial<Settings> {
   const {
     saveFolder: _mainsAlone, capturePrimed: _alsoMains, shortcutsOffered: _mainsOffered,
-    libraryWindow: _mainsToo, lastBackgroundLook: _mainsLook, previousAreas: _mainsAreas, ...rest
+    libraryWindow: _mainsToo, lastBackgroundLook: _mainsLook, previousAreas: _mainsAreas,
+    shortcuts: _mainsKeys, ...rest
   } = { ...(patch ?? {}) };
+  if (rest.share && typeof rest.share === "object") {
+    const { destination: _mainsFolder, ...share } = rest.share;
+    rest.share = share as Partial<Settings>["share"];
+  }
   return rest;
 }
 

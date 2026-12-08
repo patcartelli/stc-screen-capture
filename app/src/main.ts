@@ -1816,21 +1816,18 @@ async function reclaimSpace(parent: BrowserWindow | undefined = win): Promise<{ 
  * `libraryWindow` (STC-560) the same way: an echo would put back the place the
  * window had when the sheet loaded, over the one its `close` just wrote.
  * `lastBackgroundLook` (STC-628) the same: it is written when a shot is made.
+ *
+ * `share.destination` is main's for `saveFolder`'s reason (STC-242): it is a
+ * folder in the user's own site repo, and a renderer that could name it could
+ * make this process copy a file anywhere it liked. `share:chooseDestination`
+ * sets it from a native picker; the embed template stays settable here.
+ *
+ * `shortcuts` is main's because the registered global shortcuts follow it:
+ * `shortcuts:set`/`shortcuts:reset` register and then store, and a patch here
+ * would store keys nothing registered.
  */
 ipcMain.handle("recorder:setSettings", async (e, patch: Partial<Settings>): Promise<Settings> => {
   const clean: Partial<Settings> = stripMainOnly(patch);
-  if (clean.share) {
-    // Same rule, same reason (STC-242): `share.destination` is a folder in the
-    // user's own site repo, and a renderer that could name it could make this
-    // process copy a file anywhere it liked. `share:chooseDestination` sets it
-    // from a native picker — a person choosing — and the embed template,
-    // which decides only what text is offered for pasting, stays settable
-    // from the preferences UI like any other field. (The slug moved off this
-    // object entirely in STC-444 slice 3 — it is per-take now, on the
-    // project — so there is nothing else here to guard.)
-    const { destination: _mainsAlone, ...rest } = clean.share;
-    clean.share = rest as Partial<Settings>["share"];
-  }
   const saved = writeSettings(app.getPath("userData"), clean);
   // Applies right away, no relaunch (STC-502).
   if (clean.iconPlacement !== undefined) reconcileIcons();
