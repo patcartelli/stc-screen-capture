@@ -59,8 +59,9 @@ describe("the display a recording targets", () => {
   // from the overlay every time Record is pressed, and "the old sticky-scope
   // settings path is gone" (main.ts's own comment on `runRecordFlow`) is
   // literal — `stored.displayId` is read nowhere in the recording path
-  // anymore. NOTHING in the shipped app reads `Settings.displayId`, which is
-  // why STC-581 removed Source (`#display`) from Settings: `captureStill`
+  // anymore. Nothing in the shipped app read `Settings.displayId`, which is
+  // why STC-581 removed Source (`#display`) from Settings and the field itself
+  // is gone now: `captureStill`
   // takes its display from the CURSOR's position (STC-374's
   // `getDisplayNearestPoint`), and a recording is scoped from the overlay
   // every time. What the helper is actually told, and what this test checks,

@@ -41,29 +41,19 @@ export interface Settings {
   /** Opt-in, default off, sticky (camera PiP design spec). */
   camera: boolean;
   /**
-   * Which display to record (STC-247), as the helper's CGDirectDisplayID, or
-   * null for "whichever the helper lists first" — the phase-1 behaviour and
-   * the only one a single-display machine ever sees. Sticky, like the camera:
-   * a picked display stays picked across launches. If that display is gone at
-   * `start`, the helper refuses with `display-not-found` rather than quietly
-   * recording another one; the UI shows the stale choice as such.
-   */
-  displayId: number | null;
-  /**
    * Which microphone to record (STC-233), as the helper's
    * `AVCaptureDevice.uniqueID`, or null for no mic at all.
    *
-   * UNLIKE `displayId`, null is not "automatic" — there is no automatic mic.
+   * UNLIKE `cameraDeviceUid`, null is not "automatic" — there is no automatic mic.
    * The settled decision (phase 0) is that this app must never take the
    * default audio input, or any input, without the user having named it
    * explicitly: auto-grabbing a Bluetooth mic once stalled capture and
    * wedged CoreAudio system-wide. So null means the picker shows "Off" and
    * `start` sends no mic request at all, exactly the way it means "no
    * camera" for the boolean above — except there the off state IS the
-   * default and here it is the ONLY safe one. Sticky like `displayId`: a
-   * picked mic stays picked across launches, and if it is gone at `start`
-   * the helper refuses that device (never falls back to another) the same
-   * way a stale `displayId` is refused rather than silently swapped.
+   * default and here it is the ONLY safe one. Sticky: a picked mic stays
+   * picked across launches, and if it is gone at `start` the helper refuses
+   * that device rather than silently swapping in another.
    */
   micDeviceUid: string | null;
   /**
@@ -73,8 +63,7 @@ export interface Settings {
    * itself" — `CameraCapture.pickCamera`'s existing transportType ranking
    * (STC-286), unchanged.
    *
-   * UNLIKE `micDeviceUid`, null here IS "automatic" — the same shape as
-   * `displayId`, not the mic's. The mic's null-is-off rule exists because
+   * UNLIKE `micDeviceUid`, null here IS "automatic". The mic's null-is-off rule exists because
    * there is no safe automatic mic (a wedged CoreAudio bug); the camera has
    * had a safe automatic choice since STC-286 (rank real hardware over a
    * virtual device) and this field only lets a user NAME one instead, it
@@ -83,7 +72,7 @@ export interface Settings {
    * "whether". Sticky like the others: a picked camera stays picked across
    * launches, and if it is gone at `start` the helper refuses that device
    * (never silently substitutes another) the same way a stale `micDeviceUid`
-   * or `displayId` is refused.
+   * is refused.
    */
   cameraDeviceUid: string | null;
   /**
@@ -327,7 +316,7 @@ export function stripMainOnly(patch: Partial<Settings> | undefined): Partial<Set
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  camera: false, displayId: null, micDeviceUid: null, cameraDeviceUid: null, systemAudio: false, recordKeys: false,
+  camera: false, micDeviceUid: null, cameraDeviceUid: null, systemAudio: false, recordKeys: false,
   showClicks: true,
   pipStyle: { ...DEFAULT_PIP_STYLE, center: { ...DEFAULT_PIP_STYLE.center } },
   previewMuted: false,
@@ -398,11 +387,6 @@ function cleanShare(v: unknown): ShareSettings {
   return { destination, embedTemplate };
 }
 
-/** A display id is a positive integer; anything else is "automatic". */
-function cleanDisplayId(v: unknown): number | null {
-  return typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
-}
-
 /** Anything but the literal "list" reads as "grid" — the original layout. */
 function cleanLibraryView(v: unknown): "grid" | "list" {
   return v === "list" ? "list" : "grid";
@@ -419,7 +403,7 @@ export function cleanSaveFolder(v: unknown): string | null {
 /**
  * A mic uid is a non-empty string; anything else is "no mic" — never a
  * fallback to some other device. See `Settings.micDeviceUid`'s own doc
- * comment for why null here is not the same shape as a null `displayId`.
+ * comment for why null here is not the same shape as a null `cameraDeviceUid`.
  */
 function cleanMicDeviceUid(v: unknown): string | null {
   return typeof v === "string" && v.length > 0 ? v : null;
@@ -504,7 +488,6 @@ export function readSettings(dir: string): Settings {
   const doc = raw as Record<string, unknown>;
   return {
     camera: typeof doc.camera === "boolean" ? doc.camera : DEFAULT_SETTINGS.camera,
-    displayId: cleanDisplayId(doc.displayId),
     micDeviceUid: cleanMicDeviceUid(doc.micDeviceUid),
     cameraDeviceUid: cleanCameraDeviceUid(doc.cameraDeviceUid),
     systemAudio: doc.systemAudio === true,
@@ -558,7 +541,6 @@ export function writeSettings(dir: string, patch: Partial<Settings>): Settings {
   };
   const clean: Settings = {
     camera: merged.camera === true,
-    displayId: cleanDisplayId(merged.displayId),
     micDeviceUid: cleanMicDeviceUid(merged.micDeviceUid),
     cameraDeviceUid: cleanCameraDeviceUid(merged.cameraDeviceUid),
     // `=== true`, the camera's rule: off unless explicitly on.

@@ -12,7 +12,6 @@ interface ThumbnailSettingsView {
 }
 interface AppSettings {
   camera: boolean;
-  displayId: number | null;
   /** STC-233. null means no mic — never "automatic". */
   micDeviceUid: string | null;
   /** STC-414. null means automatic (the helper's own ranking) — unlike micDeviceUid. */
