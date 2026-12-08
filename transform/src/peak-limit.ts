@@ -57,7 +57,7 @@ export function mixLimit(p: PeakLimit | undefined): number {
  * Float32 rounding margin, as waveform.ts's CLIP_PEAK: a bucket limited at the
  * ceiling reads the ceiling itself, which must count as reaching it.
  */
-export const OVER_MARGIN = 0.999;
+const OVER_MARGIN = 0.999;
 
 /**
  * The bursts of `peaks` (linear, one per bucket) at or over `level`: each run

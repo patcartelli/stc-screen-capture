@@ -43,7 +43,7 @@ import { SessionLoadError } from "./session-error.js";
 export interface WindowTrackEntry { t: number; x: number; y: number }
 
 /** The track, or undefined for anything that is not a moved window take. */
-export function windowTrackOf(anchors: Anchors): readonly WindowTrackEntry[] | undefined {
+function windowTrackOf(anchors: Anchors): readonly WindowTrackEntry[] | undefined {
   const s = anchors.scope;
   return s && s.kind === "window" ? s.window.track : undefined;
 }

@@ -311,7 +311,7 @@ export const ZOOM_AMOUNT_MIN = 1.1;
 export const ZOOM_AMOUNT_MAX = 4;
 
 /** The same limits as a region's longer side, in capture UV: the most zoom is the smallest region. */
-export const ZOOM_RECT_MIN_SIZE = 1 / ZOOM_AMOUNT_MAX;
+const ZOOM_RECT_MIN_SIZE = 1 / ZOOM_AMOUNT_MAX;
 export const ZOOM_RECT_MAX_SIZE = 1 / ZOOM_AMOUNT_MIN;
 
 /**

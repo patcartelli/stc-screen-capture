@@ -108,6 +108,7 @@
  */
 
 import type { DecorationMode } from "@transform/shot.js";
+import { ANCHORS_VERSIONS } from "@transform/anchors-version.js";
 import { libraryNote, silenceNote, stallNote, stopBadge } from "./stop-copy.js";
 
 /**
@@ -291,19 +292,11 @@ export function applyFilter(items: readonly LibraryItem[], id: string): LibraryI
 }
 
 /**
- * Anchors document versions this build can read.
- *
- * MUST stay in step with `transform/src/session.ts`. They drifted once: STC-232
- * widened the transform to accept v2 and left this scanner at v1, so once the
- * helper emitted v2 every new recording would have been listed as unsupported
- * while the transform loaded it happily — the take library wrong, the transform
- * right, and the two disagreeing about what a recording is.
- *
- * The two cannot share a constant: this runs in the Electron main process and
- * imports only node builtins, while the transform is bundled for the renderer.
- * `app/test/take-list.test.ts` pins them together instead.
+ * Anchors document versions this build can read: `transform/src/anchors-version.ts`'s
+ * list itself, not a copy. The take scanner and `loadSession` used to keep one each
+ * and drifted (STC-262: the transform was widened to v2, the scanner was not).
  */
-export const SUPPORTED_ANCHORS_VERSIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+export const SUPPORTED_ANCHORS_VERSIONS: readonly number[] = ANCHORS_VERSIONS;
 
 /** The cached decorated thumbnail, beside the document it was rendered from. */
 export const THUMBNAIL_FILE = "thumb.png";

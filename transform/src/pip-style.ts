@@ -342,7 +342,7 @@ export const PIP_ANCHORS = Object.freeze([
 export type PipAnchor = (typeof PIP_ANCHORS)[number];
 
 /** A centre within this many OUTPUT pixels of an anchor reads as sitting on it. */
-export const PIP_ANCHOR_TOLERANCE_PX = 1;
+const PIP_ANCHOR_TOLERANCE_PX = 1;
 
 function anchorStops(size: Size, output: Size): { xs: number[]; ys: number[] } {
   const m = pipMargin(output);

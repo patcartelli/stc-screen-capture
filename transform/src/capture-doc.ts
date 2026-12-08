@@ -19,7 +19,7 @@ export const CAPTURE_DOC_FILE = "capture.json";
 
 export interface CaptureDoc { version: 1; id: string }
 
-export class CaptureDocError extends Error {}
+class CaptureDocError extends Error {}
 
 export function captureDocForWrite(id: string): CaptureDoc {
   if (!isCaptureId(id)) throw new CaptureDocError(`not a capture id: ${String(id)}`);

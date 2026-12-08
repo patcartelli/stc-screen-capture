@@ -145,7 +145,7 @@ export interface CursorCanvas {
   stroke(): void;
 }
 
-export function tracePath(ctx: CursorCanvas, path: readonly PathCommand[]): void {
+function tracePath(ctx: CursorCanvas, path: readonly PathCommand[]): void {
   for (const c of path) {
     switch (c[0]) {
       case "M": ctx.moveTo(c[1], c[2]); break;

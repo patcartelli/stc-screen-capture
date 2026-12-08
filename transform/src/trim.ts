@@ -293,12 +293,11 @@ function cleanBookmarks(v: unknown, durationNs: number): number[] {
  * What a take does when nobody has said otherwise: zoom ON, full intensity,
  * standard easing.
  *
- * ON is safe TODAY and only today — stage 2 is stubbed, so the crop is the
- * whole frame and `composite` keeps the same five-argument `drawImage`, which
- * is why #108 could ship the derivation without moving a pixel. **STC-326 must
- * revisit this**: the moment the crop has a target, this default decides
- * whether every existing take suddenly zooms, and that is a product decision
- * rather than a parser's.
+ * This default was set while stage 2 was still a stub, when the crop was the
+ * whole frame and ON moved no pixel. Stage 2 has since shipped (STC-326,
+ * `zoom-change.ts`, `TRANSFORM_VERSION` 6), so ON now means a take with no
+ * overrides zooms where stage 2 places it. Whether auto-zoom should default on
+ * now that it moves the picture is a product decision that is still unrecorded.
  */
 export const DEFAULT_ZOOM: Zoom = {
   enabled: true, intensity: 1, preset: DEFAULT_ZOOM_PRESET,
@@ -474,13 +473,13 @@ function hasRectlessGeometry(project: Project): boolean {
 }
 
 /** A linear framing background of more than two stops (STC-608): the one thing v21 expresses. */
-export function hasMultiStopFraming(project: Project): boolean {
+function hasMultiStopFraming(project: Project): boolean {
   const bg = project.framing?.background;
   return bg?.kind === "linear" && bg.colors.length > 2;
 }
 
 /** A wallpaper framing background (STC-626): the one thing v22 expresses. */
-export function hasWallpaperFraming(project: Project): boolean {
+function hasWallpaperFraming(project: Project): boolean {
   return project.framing?.background?.kind === "wallpaper";
 }
 

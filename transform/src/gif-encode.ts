@@ -80,7 +80,7 @@ const DITHER_OFFSET = Int16Array.from(BAYER4, (b) => Math.trunc(((b - 7.5) * DIT
  * per pixel each. Returns how many pixels were dithered. Pure in its inputs: the
  * same frame always gives the same output.
  */
-export function ditherSmooth(src: Uint8ClampedArray, w: number, h: number,
+function ditherSmooth(src: Uint8ClampedArray, w: number, h: number,
                              out: Uint8ClampedArray, step: Uint8Array, near: Uint8Array): number {
   step.fill(0);
   const diff = (a: number, b: number) => Math.max(

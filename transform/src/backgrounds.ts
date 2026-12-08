@@ -97,7 +97,7 @@ export const LOOKS: readonly Look[] = [
 const HEX6 = /^#[0-9a-f]{6}$/i;
 
 /** True for `#rrggbb` only — the picker's rule, tighter than `parseShot`'s (which also takes `#rrggbbaa`). */
-export const isHexColor = (v: unknown): v is string => typeof v === "string" && HEX6.test(v);
+const isHexColor = (v: unknown): v is string => typeof v === "string" && HEX6.test(v);
 
 export type CustomResult =
   | { ok: true; background: Background }
