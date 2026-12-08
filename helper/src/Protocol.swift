@@ -95,24 +95,69 @@ enum IO {
         lossy = hasFd3 ? LossyChannel(fd: 1) : nil
     }
 
+    /// One JSON line, or empty `Data` when the object cannot be encoded.
+    /// `JSONSerialization.data` RAISES an ObjC exception for NaN/Inf, or for
+    /// anything `isValidJSONObject` rejects, and `try?` cannot catch an
+    /// exception: it aborted the whole helper. Both are checked first.
+    /// `isValidJSONObject` rejected NaN/Inf on macOS 27's SDK (measured), but
+    /// its documentation does not promise to, hence `nonFinitePath` as well.
     static func encode(_ event: String, seq: Int?, _ fields: [String: Any]) -> Data {
         var o = fields
         o["ev"] = event
         o["t"] = Clock.nowNs()
         if let seq { o["seq"] = seq }
+        guard JSONSerialization.isValidJSONObject(o) else {
+            log("encode: \(event) is not a valid JSON object; not sent")
+            return Data()
+        }
+        if let path = nonFinitePath(o) {
+            log("encode: \(event) has a non-finite number at \(path); not sent")
+            return Data()
+        }
         guard let d = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])
-        else { return Data() }
+        else {
+            log("encode: \(event) failed to serialise; not sent")
+            return Data()
+        }
         return d + Data("\n".utf8)
     }
 
-    /// Reliable: responses and lifecycle. `seq` echoes the request it answers.
-    static func send(_ event: String, seq: Int? = nil, _ fields: [String: Any] = [:]) {
-        writeReliable(encode(event, seq: seq, fields))
+    /// Where the first NaN/Inf in `v` is, as a key path, or nil when there is
+    /// none. Every number is checked as a Double; integers and Bools always
+    /// pass.
+    private static func nonFinitePath(_ v: Any, _ at: String = "") -> String? {
+        switch v {
+        case let d as [String: Any]:
+            for (k, x) in d { if let p = nonFinitePath(x, at + "." + k) { return p } }
+            return nil
+        case let a as [Any]:
+            for (i, x) in a.enumerated() { if let p = nonFinitePath(x, at + "[\(i)]") { return p } }
+            return nil
+        case let n as NSNumber:
+            return n.doubleValue.isFinite ? nil : (at.isEmpty ? "." : at)
+        default:
+            return nil
+        }
     }
 
-    /// Lossy: telemetry only. Never blocks on the pipe.
+    /// Reliable: responses and lifecycle. `seq` echoes the request it answers.
+    /// A reply that cannot be encoded is replaced by an `encode-failed` error
+    /// carrying the same `seq`, so the client's request fails at once rather
+    /// than waiting out its timeout.
+    static func send(_ event: String, seq: Int? = nil, _ fields: [String: Any] = [:]) {
+        var d = encode(event, seq: seq, fields)
+        if d.isEmpty {
+            d = encode("error", seq: seq,
+                       ["code": "encode-failed", "detail": "could not encode \(event)"])
+        }
+        writeReliable(d)
+    }
+
+    /// Lossy: telemetry only. Never blocks on the pipe. A stat that cannot be
+    /// encoded is dropped; `encode` has already said so on stderr.
     static func stat(_ event: String, _ fields: [String: Any] = [:]) {
         let d = encode(event, seq: nil, fields)
+        guard !d.isEmpty else { return }
         if let lossy { lossy.offer(d) } else { writeReliable(d) }
     }
 
