@@ -1,4 +1,5 @@
 import "./seams-boot.js"; // STC-657: FIRST, so nothing below ever sees an STC_* seam in a packaged build
+import { appLog } from "./log-boot.js"; // SECOND: a packaged build keeps Capture.log from here on
 import {
   app, BrowserWindow, ipcMain, dialog, shell, globalShortcut, screen, Menu, nativeImage, clipboard,
   powerMonitor, nativeTheme, type IpcMainInvokeEvent,
@@ -826,6 +827,9 @@ ipcMain.handle("permissions:act", async (_e, grant: unknown, action: unknown): P
 function startSupervisor(): void {
   sup = HelperSupervisor.start(HELPER, {
     statsIntervalMs: 500,
+    // A packaged build keeps the helper's stderr in Capture.log; unpackaged it is
+    // only the tail HelperClient already keeps for a death.
+    onStderr: appLog ? (text) => appLog?.write(text, "[stc-helper] ") : undefined,
   });
   sup.on("ready", (l) => send("helper:ready", l));
   // STC-572: Vision's first call by a new helper binary takes ~40 s, so pay
@@ -923,6 +927,8 @@ function startSupervisor(): void {
   sup.on("stats", reconcileTrayRecording);
   sup.on("recording-ended", reconcileTrayRecording);
   sup.on("recording-lost", reconcileTrayRecording);
+  // STC-656: after a give-up no heartbeat comes again, so this is the last chance.
+  sup.on("gave-up", reconcileTrayRecording);
   // The library window kept its own copy of this state for its Record button
   // (STC-388 review, Finding 2). The button left with STC-584, and the copy
   // with it: the tray and the pill are the only surfaces showing a take.
@@ -1134,12 +1140,11 @@ async function onRecordingLost(i: { dir?: unknown } & Record<string, unknown>): 
     else await presentRecordingPanel(i.dir, "fresh");
   }
   send("helper:recording-lost", { ...i, recovered });
-  // The opening `showThumbnailsAfterCapture()` cannot drain the deferred queue: the supervisor
-  // emits `recording-lost` synchronously from its exit handler while `state` still reads
-  // "recording", and only sets "starting" (or "failed") after the emit returns. So a take A
-  // deferred behind a take B that then ALSO crashed would wait for some later capture. Drain
-  // once more here, after a tick, so the exit handler has finished even on the path above that
-  // never awaited; `sup.state` then reads "recording" only if a NEW take really is live.
+  // Drain once more: a take A deferred behind a take B that then ALSO crashed would otherwise
+  // wait for some later capture. Since STC-656 the supervisor sets "starting" (or "failed")
+  // before it emits `recording-lost`, so the tick is no longer what makes this correct; it is
+  // kept so the exit handler has finished either way. `sup.state` reads "recording" here only
+  // if a NEW take really is live.
   await Promise.resolve();
   presentDeferredRecoveredPanels();
 }

@@ -311,7 +311,7 @@ export interface AttachOptions {
  * is never called from a click handler or from inside `startRecording()`'s
  * own promise — only after it resolves, and from the supervisor's `stats`
  * heartbeat and its explicit `recording-ended` / `recording-lost` /
- * `take-ended` events, all of which fire strictly *after* a `start`/`stop`
+ * `gave-up` / `take-ended` events, all of which fire strictly *after* a `start`/`stop`
  * round trip has already completed.
  *
  * Trap 3: the click that started the take is not the signal `sup.state` is.
@@ -380,13 +380,17 @@ export function attachPillToSupervisor(
   });
   const offLevel = sup.on("helper:level", (l) => sendPill(win, "pill:level", l));
   const offEnded = sup.on("recording-ended", onEnded);
-  const offLost = sup.on("recording-lost", () => { endNotice(); reconcile(); });
+  // STC-656: the supervisor moves `state` off "recording" BEFORE it emits either of
+  // these, so `reconcile` sees the take is over. `gave-up` is listened to as well
+  // because after it nothing else (no heartbeat, no respawn) will ever reconcile.
+  const offLost = sup.on("recording-lost", onEnded);
+  const offGaveUp = sup.on("gave-up", onEnded);
   const offTakeEnded = sup.on("take-ended", onEnded);
   const offWarning = sup.on("helper:warning", onWarning);
   return {
     detach: () => {
       endNotice();
-      offStats(); offLevel(); offEnded(); offLost(); offTakeEnded(); offWarning();
+      offStats(); offLevel(); offEnded(); offLost(); offGaveUp(); offTakeEnded(); offWarning();
     },
     reconcileNow: reconcile,
   };

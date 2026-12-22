@@ -94,6 +94,32 @@ describe("HelperSupervisor — keeping a helper alive", () => {
     expect(lost[0].signal).toBe("SIGKILL");
   }, 20_000);
 
+  test("state has left 'recording' by the time recording-lost is emitted (STC-656)", async () => {
+    const s = sup({}, FAKE_BIN);
+    await s.ready();
+    await s.startRecording(session());
+    expect(s.state).toBe("recording");
+    const seen: string[] = [];
+    s.on("recording-lost", () => seen.push(s.state));
+    const respawned = new Promise<void>((res) => s.on("respawned", () => res()));
+    s.killForTest();
+    await respawned;
+    expect(seen).toEqual(["starting"]);
+  }, 20_000);
+
+  test("a take lost on the give-up crash reads 'failed' at recording-lost, then gave-up (STC-656)", async () => {
+    // maxRestarts 0: the first death is already one too many.
+    const s = sup({ maxRestarts: 0, restartWindowMs: 60_000 }, FAKE_BIN);
+    await s.ready();
+    await s.startRecording(session());
+    const order: string[] = [];
+    s.on("recording-lost", () => order.push(`lost:${s.state}`));
+    const gaveUp = new Promise<void>((res) => s.on("gave-up", () => { order.push(`gave-up:${s.state}`); res(); }));
+    s.killForTest();
+    await gaveUp;
+    expect(order).toEqual(["lost:failed", "gave-up:failed"]);
+  }, 20_000);
+
   test("stops respawning after repeated rapid failures instead of looping forever", async () => {
     const s = sup({ maxRestarts: 2, restartWindowMs: 60_000 });
     await s.ready();

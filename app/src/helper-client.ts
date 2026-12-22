@@ -62,6 +62,8 @@ export interface SpawnOptions {
   statsIntervalMs?: number;
   /** default per-request timeout; `start` can legitimately take seconds */
   defaultTimeoutMs?: number;
+  /** Every chunk of the helper's stderr as it arrives (main's log file). */
+  onStderr?: (text: string) => void;
 }
 
 export class HelperClient {
@@ -111,7 +113,9 @@ export class HelperClient {
     // message, because stderr was drained and discarded here. A dying child
     // process's stderr is usually the only thing that explains it (STC-254).
     proc.stderr?.on("data", (chunk: Buffer) => {
-      this.stderrTail = (this.stderrTail + chunk.toString("utf8")).slice(-HelperClient.STDERR_KEEP);
+      const text = chunk.toString("utf8");
+      this.stderrTail = (this.stderrTail + text).slice(-HelperClient.STDERR_KEEP);
+      try { opts.onStderr?.(text); } catch { /* a sink must not break the helper's pipe */ }
     });
     proc.stderr?.resume();
 
