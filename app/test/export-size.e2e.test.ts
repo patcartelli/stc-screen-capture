@@ -92,6 +92,31 @@ describe("export size (STC-335), inside the editor's export dialog (STC-373)", (
     expect(opts[2]!.label).toContain("larger than the capture");
   }, 60_000);
 
+  test("the Size menu stays inside its row, whatever its options say (STC-670)", async () => {
+    // 640x360 is the case that broke: both presets carry "— larger than the
+    // capture". 3840x2160 has the longest option that can be the one showing.
+    for (const [w, h] of [[640, 360], [3840, 2160]] as const) {
+      const { dir } = takeWithCapture(w, h);
+      const win = await openTake(dir);
+      const box = await win.evaluate(() => {
+        const pane = document.getElementById("pane")!;
+        const row = document.getElementById("outsizerow")!.getBoundingClientRect();
+        const label = document.querySelector("#outsizerow .label")!;
+        const menu = document.getElementById("outsize")!.getBoundingClientRect();
+        return {
+          sideways: pane.scrollWidth - pane.clientWidth, past: menu.right - row.right,
+          overLabel: label.getBoundingClientRect().right - menu.left,
+          labelCut: label.scrollWidth - Math.ceil(label.getBoundingClientRect().width),
+        };
+      });
+      expect(box.sideways, `${w}x${h}`).toBe(0);
+      expect(box.past, `${w}x${h}`).toBeLessThanOrEqual(0.5);
+      expect(box.overLabel, `${w}x${h}`).toBeLessThanOrEqual(0);
+      expect(box.labelCut, `${w}x${h}`).toBeLessThanOrEqual(0);
+      const a = app; app = undefined; await closeApp(a);
+    }
+  }, 90_000);
+
   test("CHOOSING A SIZE WRITES IT TO project.json AND RESIZES THE PREVIEW", async () => {
     // The whole ticket: the transform has always honoured project.output, and
     // nothing ever wrote those two numbers. Both halves are asserted, because

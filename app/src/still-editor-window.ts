@@ -31,6 +31,8 @@ export interface StillEditorOptions {
   dist: string;
   /** Where still-editor.html lives. */
   rendererDir: string;
+  /** The editor let go of a shot: it closed, or was sent to another one (STC-672). */
+  onLeft?: () => void;
 }
 
 let win: BrowserWindow | undefined;
@@ -43,6 +45,7 @@ function load(opts: StillEditorOptions): void {
 export function openStillEditor(opts: StillEditorOptions): void {
   if (win && !win.isDestroyed()) {
     load(opts);
+    opts.onLeft?.();
     win.show();
     win.focus();
     return;
@@ -55,7 +58,7 @@ export function openStillEditor(opts: StillEditorOptions): void {
       contextIsolation: true, nodeIntegration: false,
     },
   });
-  win.on("closed", () => { win = undefined; });
+  win.on("closed", () => { win = undefined; opts.onLeft?.(); });
   load(opts);
 }
 

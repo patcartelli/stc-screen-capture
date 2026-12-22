@@ -50,6 +50,21 @@ describe("library:changed (STC-519)", () => {
     expect(body.indexOf("libraryChanged()", renamed)).toBeGreaterThan(renamed);
   });
 
+  // STC-672: the shot's edit dropped its cached thumbnail and told nobody.
+  test("still:writeShot marks the shot edited after it writes, and does not rescan per edit", () => {
+    const body = handler("still:writeShot");
+    expect(body.indexOf("noteStillEdited()")).toBeGreaterThan(body.indexOf("await rewriteShot("));
+    expect(body).not.toContain("libraryChanged()");
+  });
+
+  test("every way into the still editor goes through editStill, which tells the library when it is left", () => {
+    expect(main.match(/\bopenStillEditor\(/g)?.length).toBe(1);
+    const body = main.slice(main.indexOf("function editStill("), main.indexOf("function noteStillEdited("));
+    expect(body).toMatch(/onLeft: \(\) => \{[\s\S]*libraryChanged\(\)/);
+    // Left by closing, and by being sent to another shot.
+    expect(src("still-editor-window.ts").match(/opts\.onLeft\?\.\(\)/g)?.length).toBe(2);
+  });
+
   test("the renderer draws only the newest scan (STC-489)", () => {
     const r = src("renderer.ts");
     expect(r).toMatch(/const isCurrent = beginScan\(\)/);
