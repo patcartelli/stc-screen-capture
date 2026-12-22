@@ -14,7 +14,7 @@ anything about the code.
 ## Install
 
 1. Open the Google Drive folder link we sent you and download
-   **Capture-1.0.1-arm64.dmg**. The file is large (about 114 MB), so Drive
+   **Capture-1.1.0-beta.1-arm64.dmg**. The file is large (about 114 MB), so Drive
    shows a page saying it "can't scan for viruses". That is expected: click
    **Download anyway**.
 2. Check the download (see [Check the download](#check-the-download)).
@@ -32,13 +32,13 @@ and numbers that proves the file is exactly the one we built. In Terminal,
 from the folder you downloaded to:
 
 ```bash
-shasum -a 256 Capture-1.0.1-arm64.dmg
+shasum -a 256 Capture-1.1.0-beta.1-arm64.dmg
 ```
 
 The output must match this value exactly:
 
 ```
-be05c9b82deeb1fd54e276996d2b5ccb4eb60c4320303b7fccdbb1b36ac4baf1
+ae4db49cb215cc135b1a4a05a1f7be3ec327fe0f48427787495766d1ca9b0c5e
 ```
 
 If it doesn't match, delete the file and download it again. If it still
@@ -90,7 +90,7 @@ Work through these in order. Each one takes a minute or two.
   recorded, that click is recorded as a click and starts an automatic zoom at
   the end of your video. Stop with the **pill** or the **keyboard shortcut**
   instead.
-- **Crash when choosing "Relaunch Capture".** Seen once during testing and not reproduced since. If it happens, note the time and send us the log output from the report section below.
+- **Crash when choosing "Relaunch Capture".** Seen once during testing and not reproduced since. If it happens, note the time and tell us (see [Report a problem](#report-a-problem)).
 
 ## How to update
 
@@ -103,8 +103,7 @@ Work through these in order. Each one takes a minute or two.
 
 Your settings and recordings carry over. Settings live outside the app, and
 recordings are saved to a folder you choose (by default on your Desktop, in
-`stc`). Deleting the app does not delete either. [VERIFY ON THE VM, this is
-from the code, not yet run.]
+`stc`). Deleting the app does not delete either.
 
 ## Report a problem
 
