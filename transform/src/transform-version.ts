@@ -5,7 +5,8 @@ import {
   CURSOR_SHAPES, DEFAULT_CURSOR_SHAPE, OUTLINE_PT, CLICK_HIGHLIGHT_PT, CIRCLE_PT, artFor,
 } from "./cursor-art.js";
 import {
-  BURST_LEAD_NS, BURST_TRAIL_NS, CELL_ACTIVE_FRACTION, AMBIENT_FRAME_FRACTION, BURST_CONCENTRATION,
+  BURST_LEAD_NS, BURST_TRAIL_NS, CELL_ACTIVE_FRACTION, AMBIENT_TIME_FRACTION, BURST_CONCENTRATION,
+  BURST_MARGIN, MAX_FRAME_SPAN_NS, MIN_CELL_PEAK, MIN_PEAK_RATIO,
   MIN_ZOOM_DELTA_FRACTION, CROP_PAD_FRACTION, VIEWPORT_MIN_FRACTION, VIEWPORT_MAX_FRACTION,
   CURSOR_DEAD_ZONE_UV,
 } from "./zoom-change.js";
@@ -269,8 +270,17 @@ import { ZOOM_AMOUNT_MIN, ZOOM_AMOUNT_MAX } from "./zoom-override.js";
  * standing behaviour for a window id that is gone). A take with no such press renders exactly
  * what version 21 did. No constant moved, so the fingerprint is unchanged. (Built as 21;
  * STC-653 took 21 first.)
+ *
+ * ## Version 23: the change rules, measured in time (STC-661)
+ *
+ * Stage 2's change classifier (zoom-change.ts) measures "continuous" and "more than chance" in
+ * time instead of frames, and a cell needs a minimum peak change to steer the crop. No take
+ * renders differently today: the app writes no changes.json, and the cursor fallback is
+ * untouched. The bump lands before the sidecar does, so no document is ever stamped 22 with a
+ * change-derived crop. The fingerprint moved: the new thresholds, and `BURST_MARGIN`, which it
+ * had missed since STC-486.
  */
-export const TRANSFORM_VERSION = 22;
+export const TRANSFORM_VERSION = 23;
 
 /** What each version rendered. The last entry is TRANSFORM_VERSION. */
 export const TRANSFORM_HISTORY: readonly { version: number; since: string; changed: string }[] = [
@@ -296,6 +306,7 @@ export const TRANSFORM_HISTORY: readonly { version: number; since: string; chang
   { version: 20, since: "2026-11-02", changed: "the PiP keeps a margin that scales with the output (STC-591): its buffer from the content rect's edge is pipMarginPx (spaces.ts) — marginPx read as pixels at a 1080-pixel short side, scaled and rounded, so 1080p is unchanged and 4K gets 64. The fixed corner, the snap anchors and the pipRect clamp share it, so a free drag or a styled PiP saved flush now stops at the margin. Applies to every project. The fingerprint moved: the margin constants reach the pixels" },
   { version: 21, since: "2026-11-13", changed: "a zoom region is held to the Amount limits (STC-653): render() holds every tuned rect so its longer side is between 1/4 and 1/1.1 of the frame and it lies inside the frame (zoom-override.ts's withinZoomLimits, in resolvedCrop), and a rect with no size becomes the smallest allowed square about its centre instead of a zero-size crop (one flat colour, no pointer). The loader holds a real region the same way and drops one that is not a region of the frame. A drag can no longer draw outside the limits. Documents older builds wrote outside them render differently: under a quarter of the frame is 4x about the same centre, a whole-frame block is 1.1x. A document whose rects are all inside the limits renders exactly what version 20 did. Applies to every project. The fingerprint moved: ZOOM_AMOUNT_MIN and ZOOM_AMOUNT_MAX reach the pixels" },
   { version: 22, since: "2026-11-13", changed: "only a click on the recording is a click (STC-654, STC-674): loadSession turns a press that began outside what the take captured (geometryAt's shown display: another display, or beside a recorded area or window), and a press that began within ZOOM_LEAD_NS of stop.t (the click that stopped the take), into plain moves (recorded-clicks.ts). Neither opens an auto-zoom window or draws a click highlight any more; the pointer's path is unchanged. Applies to every take, so an old one can open with fewer Auto zoom blocks. A take with no such press renders exactly what version 21 did. No constant reaches the pixels, so the fingerprint is unchanged" },
+  { version: 23, since: "2026-12-22", changed: "the change rules (STC-661): zoom-change.ts judges 'continuous' and 'more than chance' by share of the window's TIME, not of its frames (ScreenCaptureKit delivers frames only when the screen changes, so a reaction on a quiet screen was thrown out as continuous), and a cell needs a minimum single-frame change, absolute and relative to the strongest, to steer the crop. A take with no changes.json, which is every take the app has written, renders exactly what version 22 did. The fingerprint moved: the new thresholds, and BURST_MARGIN, which it had missed" },
 ];
 
 /**
@@ -316,7 +327,8 @@ export function transformFingerprint(): string {
     // and how a window with no manual override crops itself, for every take
     // rendered today (the cursor-clustering fallback needs no changes.json).
     zoomChange: {
-      BURST_LEAD_NS, BURST_TRAIL_NS, CELL_ACTIVE_FRACTION, AMBIENT_FRAME_FRACTION,
+      BURST_LEAD_NS, BURST_TRAIL_NS, CELL_ACTIVE_FRACTION, AMBIENT_TIME_FRACTION,
+      BURST_MARGIN, MAX_FRAME_SPAN_NS, MIN_CELL_PEAK, MIN_PEAK_RATIO,
       BURST_CONCENTRATION, MIN_ZOOM_DELTA_FRACTION, CROP_PAD_FRACTION,
       VIEWPORT_MIN_FRACTION, VIEWPORT_MAX_FRACTION, CURSOR_DEAD_ZONE_UV,
     },

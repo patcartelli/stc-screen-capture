@@ -1,5 +1,9 @@
 # STC-319 — Lab study: frame difference (GLSL)
 
+> **2026-12-22:** the rules list now exists, in `transform/src/zoom-change.ts`'s
+> header (STC-661). It is reasoned from named cases plus one real take, so the
+> footage session below is still what would tune it.
+
 **The rules list this ticket exists to produce is not written. This document
 says why, and what session two needs.**
 

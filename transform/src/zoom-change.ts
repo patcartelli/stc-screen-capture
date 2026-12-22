@@ -15,24 +15,50 @@ import { clampRectToFrame } from "./zoom-override.js";
  * `zoom-override.ts`) always wins over this, which is why `render.ts` calls
  * `resolvedCrop` first and falls back here only when a window has none.
  *
- * ## The signal the ticket actually asks for does not exist yet, and this
- * builds a reasoned first cut rather than waiting
+ * ## The change rules (STC-661)
  *
- * The ticket says to "apply the temporal-filter rules the lab study wrote"
- * (STC-319). That document's own deliverable — the rules list distinguishing
- * change that starts near an event from change that is continuous or
- * ambient — is NOT written; STC-319 itself says so (blocked on a Mac and
- * real footage, same as this ticket). So the classifier below is reasoned
- * directly from the FOUR OUTCOMES this ticket's own text states must be
- * right, not sourced from a document that does not exist. Every threshold is
- * a stated, provisional number — the same posture `zoom.ts`'s presets and
- * `zoom-override.ts`'s `DEFAULT_OVERRIDE_RECT_FRACTION` are already in —
- * and STC-319/326's own runbooks are where a Mac corrects them.
+ * STC-319's deliverable, "the rules, as a list". A grid cell carries a crop
+ * only if it passes all four, in this order. Each one names what it rejects,
+ * and `zoom-change-rules.test.ts` holds a fixture per named case.
+ *
+ *   1. NOT CONTINUOUS. A cell changing for `AMBIENT_TIME_FRACTION` of the
+ *      window's time is motion, not a reaction. Rejects: a video, a scroll, a
+ *      spinner, an animated chart.
+ *   2. MOSTLY NEAR A TRIGGER. At least `BURST_CONCENTRATION` of the cell's
+ *      change falls between `BURST_LEAD_NS` before and `BURST_TRAIL_NS` after
+ *      one. Rejects: a toast or badge that lands later, and the hover trail on
+ *      the way to the click.
+ *   3. MORE THAN CHANCE. That share beats the burst's own share of the
+ *      window's time by `BURST_MARGIN`. Rejects: a blinking caret, a spinner
+ *      too thin for rule 1, noise on a long merged window (STC-486).
+ *   4. BIG ENOUGH TO MATTER. The cell's largest single-frame change near the
+ *      trigger is at least `MIN_CELL_PEAK`, and at least `MIN_PEAK_RATIO` of
+ *      the strongest passing cell's. Rejects: a clock tick or a stray pixel
+ *      that happened to coincide. The crop is a bounding box, so without this
+ *      ONE such cell in a far corner decided the whole framing.
+ *
+ * Rules 1 and 3 are measured in TIME, never in frames. ScreenCaptureKit
+ * delivers a frame when the screen changes, plus about one hold frame a second
+ * (`HoldFrameDecisions.swift`), so on a quiet screen nearly every frame in the
+ * window belongs to the reaction itself. Counted in frames, a dialog fading in
+ * was "active in 86% of the window" and thrown out as continuous.
+ *
+ * Rule 4 uses the PEAK, not the sum, so an animated reaction does not outweigh
+ * an instant one by its number of frames.
+ *
+ * What the rules cannot tell apart: something unrelated and sizeable (a toast,
+ * a badge) that lands inside the burst. By time and size it IS a reaction, and
+ * often it really is one ("Saved"). It widens the crop; a manual override is
+ * the answer. A hover highlight within `BURST_LEAD_NS` of the click is the
+ * same case, but it sits beside the target.
+ *
+ * Every number is reasoned plus one real take (STC-405's Meet share), not
+ * tuned. A Mac corrects them: `docs/STC-405-RUNBOOK.md`.
  *
  * ## Missing vs. uninformative vs. "don't zoom" are three different answers
  *
  * `changes` MISSING (no sidecar at all — true of every take today, since
- * nothing here can run STC-322's browser decode pass) or UNINFORMATIVE (a
+ * the app does not write one yet) or UNINFORMATIVE (a
  * sidecar exists but has no frames covering this window — should not happen
  * in practice, but a document from a future build might cover only part of
  * a take) falls through to the cursor-clustering fallback the ticket names.
@@ -58,14 +84,20 @@ export const BURST_TRAIL_NS = 600 * MS;
 export const CELL_ACTIVE_FRACTION = 0.05;
 
 /**
- * A cell active in at least this fraction of the window's frames is AMBIENT
+ * A cell active for at least this fraction of the window's TIME is AMBIENT
  * — continuous motion (video playing, a page scrolling, an animation) rather
  * than a discrete reaction to the trigger — and is excluded regardless of how
  * much of its weight happens to fall in a burst window. This is what makes
- * "everything changes" (Music Network, a video) correctly decide not to zoom:
- * a cell that is busy almost every frame fails this test everywhere at once.
+ * "everything changes" (Music Network, a video) correctly decide not to zoom.
  */
-export const AMBIENT_FRAME_FRACTION = 0.8;
+export const AMBIENT_TIME_FRACTION = 0.8;
+
+/**
+ * The longest a single changed frame can stand for. A frame's change happened
+ * since the frame before it, but after a still second that is one instant, not
+ * a second of motion. Above any continuous source's frame interval (10 fps).
+ */
+export const MAX_FRAME_SPAN_NS = 100 * MS;
 
 /**
  * A cell counts as event-triggered once at least this fraction of its total
@@ -78,13 +110,23 @@ export const BURST_CONCENTRATION = 0.5;
 
 /**
  * A cell's share of change inside a burst interval must also exceed that
- * interval's share of the window's frames by this much. Without it, a long
- * window — every frame within 600 ms of SOME click — makes ANY cell that ever
+ * interval's share of the window's time by this much. Without it, a long
+ * window — every moment within 600 ms of SOME click — makes ANY cell that ever
  * changed look concentrated (STC-486: 4 of 4 windows on a real Meet take).
  * Uniform noise scores ~0 on this margin; a reaction scores up to 1 minus the
- * interval's frame share.
+ * interval's time share.
  */
 export const BURST_MARGIN = 0.25;
+
+/**
+ * Rule 4's absolute floor: how much of a cell must change in one frame. On a
+ * 64x36 grid over a 4K capture a cell is 60x60 px, so this is 18 px. A 2x32 px
+ * caret (0.018) clears it; a couple of stray pixels do not.
+ */
+export const MIN_CELL_PEAK = 0.005;
+
+/** Rule 4's relative floor: a cell must reach this fraction of the strongest passing cell's peak. Relative, so a faint reaction is still framed when it is the only one. */
+export const MIN_PEAK_RATIO = 0.1;
 
 /**
  * The union of surviving cells is treated as "no zoom" once its SHORTER axis
@@ -153,7 +195,7 @@ function finishCrop(bbox: Rect): Rect | null {
   return clampRectToFrame(clamped);
 }
 
-export type CellClass = "survivor" | "ambient" | "quiet" | "unconcentrated";
+export type CellClass = "survivor" | "ambient" | "quiet" | "unconcentrated" | "faint";
 
 /**
  * Why each grid cell was kept or dropped, for one window — the classifier
@@ -161,48 +203,82 @@ export type CellClass = "survivor" | "ambient" | "quiet" | "unconcentrated";
  * carried a crop rather than only where it landed. Row-major, top-left
  * first, like `ChangeFrame.cells`.
  *
- *   ambient         active in most of the window's frames (a video tile, a clock)
+ *   ambient         active for most of the window's time (a video tile)
  *   quiet           nothing happened here
  *   unconcentrated  changed, but mostly away from the trigger events
- *   survivor        changed near a trigger and not continuously: what frames the crop
+ *   faint           passed those, but too small to steer the crop
+ *   survivor        changed near a trigger, briefly and visibly: what frames the crop
  */
 export function classifyCells(window: ZoomWindow, changes: Changes, framesInWindow: readonly ChangeFrame[]): CellClass[] {
   const { gridWidth, gridHeight } = changes;
   const cellCount = gridWidth * gridHeight;
-  const n = framesInWindow.length;
+  const span = coveredSpan(window, changes);
   const totalWeight = new Float64Array(cellCount);
-  const activeFrames = new Int32Array(cellCount);
+  const activeNs = new Float64Array(cellCount);
 
   // Candidates: each burst interval alone, then all of them together. A cell
   // is event-triggered if its change concentrates in ANY candidate AND beats
-  // what that candidate's share of the frames would give it by chance.
+  // what that candidate's share of the time would give it by chance.
   const intervals = burstIntervals(window);
   const K = intervals.length;
   const candWeight = new Float64Array((K + 1) * cellCount);
-  const candFrames = new Int32Array(K + 1);
+  const candPeak = new Float64Array((K + 1) * cellCount);
+  const burstNs = new Float64Array(K);
 
+  let prevT = -Infinity;
   for (const f of framesInWindow) {
+    const frameNs = Math.min(f.t - prevT, MAX_FRAME_SPAN_NS);
+    prevT = f.t;
     const k = intervals.findIndex(([lo, hi]) => f.t >= lo && f.t <= hi);
-    if (k >= 0) { candFrames[k]!++; candFrames[K]!++; }
+    if (k >= 0) burstNs[k]! += frameNs;
     for (let i = 0; i < cellCount; i++) {
       const v = f.cells[i]!;
       totalWeight[i]! += v;
-      if (v >= CELL_ACTIVE_FRACTION) activeFrames[i]!++;
-      if (k >= 0) { candWeight[k * cellCount + i]! += v; candWeight[K * cellCount + i]! += v; }
+      if (v >= CELL_ACTIVE_FRACTION) activeNs[i]! += frameNs;
+      if (k < 0) continue;
+      for (const c of [k * cellCount + i, K * cellCount + i]) {
+        candWeight[c]! += v;
+        if (v > candPeak[c]!) candPeak[c] = v;
+      }
     }
   }
 
+  const spanNs = span[1] - span[0];
+  // A frame stands for the time since the one before it, so at a low frame rate
+  // a burst collects change from slightly more time than its own length.
+  const candShare = intervals.map((iv, k) => Math.max(timeShare(iv, span), burstNs[k]! / spanNs));
+  candShare.push(candShare.reduce((a, b) => a + b, 0)); // disjoint, so they add
+  const peak = new Float64Array(cellCount); // rule 4's measure, for cells that passed 1-3
+  let strongest = 0;
   const out: CellClass[] = new Array(cellCount);
   for (let i = 0; i < cellCount; i++) {
-    if (activeFrames[i]! / n >= AMBIENT_FRAME_FRACTION) { out[i] = "ambient"; continue; } // continuous
     if (totalWeight[i]! <= 0) { out[i] = "quiet"; continue; } // nothing happened here
-    out[i] = "unconcentrated"; // not near a trigger
+    if (activeNs[i]! >= AMBIENT_TIME_FRACTION * spanNs) { out[i] = "ambient"; continue; } // rule 1
+    out[i] = "unconcentrated";
     for (let k = 0; k <= K; k++) {
       const share = candWeight[k * cellCount + i]! / totalWeight[i]!;
-      if (share >= BURST_CONCENTRATION && share - candFrames[k]! / n >= BURST_MARGIN) { out[i] = "survivor"; break; }
+      if (share < BURST_CONCENTRATION || share - candShare[k]! < BURST_MARGIN) continue; // rules 2 and 3
+      out[i] = "survivor";
+      peak[i] = Math.max(peak[i]!, candPeak[k * cellCount + i]!);
     }
+    strongest = Math.max(strongest, peak[i]!);
   }
+
+  const floor = Math.max(MIN_CELL_PEAK, MIN_PEAK_RATIO * strongest); // rule 4
+  for (let i = 0; i < cellCount; i++) if (out[i] === "survivor" && peak[i]! < floor) out[i] = "faint";
   return out;
+}
+
+/** The part of the window the change track covers: a window can run past either end of the take. */
+function coveredSpan(window: ZoomWindow, changes: Changes): [number, number] {
+  const first = changes.frames[0]?.t ?? Infinity, last = changes.frames[changes.frames.length - 1]?.t ?? -Infinity;
+  return [Math.max(window.startNs, first), Math.min(window.endNs, last)];
+}
+
+/** How much of `span`'s time falls inside `interval`, 0..1. An empty span is all of it: nothing can stand out there. */
+function timeShare([lo, hi]: readonly [number, number], [from, to]: readonly [number, number]): number {
+  if (to <= from) return 1;
+  return Math.max(0, Math.min(hi, to) - Math.max(lo, from)) / (to - from);
 }
 
 /** A trigger's burst window, [t - lead, t + trail]; overlapping ones merge, so a drag's many moves are ONE interval and two clicks a second apart are two. */
@@ -220,21 +296,19 @@ function burstIntervals(window: ZoomWindow): [number, number][] {
 
 /**
  * Whether the burst test can tell a reaction from noise on this window at
- * all: some interval must cover few enough frames that a cell could clear
- * `BURST_MARGIN` over its frame share. When none can (one long drag whose
+ * all: some interval must cover little enough of its time that a cell could
+ * clear `BURST_MARGIN` over that share. When none can (one long drag whose
  * burst covers the whole window) the change track has said nothing — that is
  * UNINFORMATIVE, not "don't zoom", and the cursor gets the call.
  */
-function burstIsInformative(window: ZoomWindow, framesInWindow: readonly ChangeFrame[]): boolean {
-  const n = framesInWindow.length;
-  return burstIntervals(window).some(([lo, hi]) =>
-    framesInWindow.filter((f) => f.t >= lo && f.t <= hi).length / n <= 1 - BURST_MARGIN);
+function burstIsInformative(window: ZoomWindow, changes: Changes): boolean {
+  const span = coveredSpan(window, changes);
+  return burstIntervals(window).some((iv) => timeShare(iv, span) <= 1 - BURST_MARGIN);
 }
 
 /**
- * The change-based signal: for each grid cell, is its change concentrated
- * near a trigger event (include) or spread through most of the window
- * (ambient, exclude)? The union of surviving cells, or null if none survive
+ * The change-based signal: the union of the cells that pass the header's
+ * four rules, or null if none survive
  * — which is itself a trusted "don't zoom" answer, not a reason to fall back.
  */
 function deriveFromChanges(window: ZoomWindow, changes: Changes, framesInWindow: readonly ChangeFrame[]): Rect | null {
@@ -249,7 +323,7 @@ function deriveFromChanges(window: ZoomWindow, changes: Changes, framesInWindow:
       minRow = Math.min(minRow, row); maxRow = Math.max(maxRow, row);
     }
   }
-  if (minCol > maxCol) return null; // no cell survived: everything changed, nothing did, or it was all diffuse
+  if (minCol > maxCol) return null; // no cell survived: everything changed, nothing did, or it was all diffuse or faint
 
   return finishCrop({
     x: minCol / gridWidth, y: minRow / gridHeight,
@@ -314,7 +388,7 @@ export function deriveZoomCrop(
 ): Rect | null {
   if (changes) {
     const framesInWindow = changes.frames.filter((f) => f.t >= window.startNs && f.t <= window.endNs);
-    if (framesInWindow.length > 0 && burstIsInformative(window, framesInWindow)) return deriveFromChanges(window, changes, framesInWindow);
+    if (framesInWindow.length > 0 && burstIsInformative(window, changes)) return deriveFromChanges(window, changes, framesInWindow);
   }
   return deriveFromCursor(window, anchors, frames);
 }

@@ -114,7 +114,7 @@ Then the three answers the studies need:
 2. Was any false trigger a **continuous** source the ambient rule should have
    caught, or a **brief** one (toast, reaction) no per-cell rule can separate from
    a real reaction to the click? The second kind is the argument for a
-   temporal filter; the first is a threshold bug (`AMBIENT_FRAME_FRACTION`).
+   temporal filter; the first is a threshold bug (`AMBIENT_TIME_FRACTION`).
 3. Did `suppressed` ever fire, and on which source? That is the worst failure
    here: it makes a real click not zoom at all.
 
