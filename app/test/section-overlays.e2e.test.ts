@@ -311,7 +311,8 @@ describe("the Zoom chip", () => {
     await win.waitForSelector("#overridebar", { state: "hidden", timeout: 10_000 });
     await expect.poll(() => project(takeDir)?.overrides, { timeout: 10_000 })
       .toEqual([{ kind: "removed", windowId: "1705000000" }]);
-    expect(await win.locator(".zoomblock").count()).toBe(0);
+    // Polled: the project is written before the lane is redrawn.
+    await expect.poll(() => win.locator(".zoomblock").count(), { timeout: 10_000 }).toBe(0);
   }, 60_000);
 });
 

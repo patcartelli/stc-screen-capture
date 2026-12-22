@@ -18,8 +18,9 @@ const load = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
  * TRANSFORM_VERSION, add a TRANSFORM_HISTORY entry saying what changed, then
  * update this fingerprint. Never update the fingerprint alone.
  *
- * It last moved at version 21 (STC-653): the two Amount limits a tuned zoom
- * region is held to were added as inputs. (Version 20, STC-591, added the PiP
+ * It last moved at version 23 (STC-661): the change rules' new thresholds, and
+ * BURST_MARGIN, which had been missed. (Version 21, STC-653, added the two
+ * Amount limits a tuned zoom region is held to; version 20, STC-591, added the PiP
  * margin's 32 px and its 1080 reference short side; version 18, STC-617, added
  * FOLLOW_DEAD_ZONE_FRACTION and FOLLOW_OMEGA; version 15, STC-461, added PIP_SHADOW
  * and DEFAULT_FRAMING; version 14, STC-396, added the framing presets, solid
@@ -27,7 +28,7 @@ const load = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
  * constants — hold and fade, font, sizing, placement, both colours, every key
  * label with and without the modifier glyphs, and the ` ×N` count format.)
  */
-const PINNED_FINGERPRINT = "530fa004";
+const PINNED_FINGERPRINT = "b70531f5";
 
 describe("the transform version is honest about what it renders", () => {
   test("the fingerprint of every pixel-deciding constant is pinned to this version", () => {

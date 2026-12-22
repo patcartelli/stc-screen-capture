@@ -3,7 +3,7 @@ import type { Changes } from "./changes.js";
 import type { Rect } from "./spaces.js";
 import { zoomWindows, type ZoomWindow } from "./zoom.js";
 import {
-  deriveZoomCrop, classifyCells, triggerPointsUv, CELL_ACTIVE_FRACTION, AMBIENT_FRAME_FRACTION,
+  deriveZoomCrop, classifyCells, triggerPointsUv, CELL_ACTIVE_FRACTION, AMBIENT_TIME_FRACTION,
   type CellClass,
 } from "./zoom-change.js";
 
@@ -85,7 +85,7 @@ export interface NoiseCensus {
   gridHeight: number;
   /** per cell: fraction of ALL frames on which it was active, row-major top-left first */
   cellActivity: number[];
-  /** cells active on at least AMBIENT_FRAME_FRACTION of frames: what a continuous tile looks like */
+  /** cells active on at least AMBIENT_TIME_FRACTION of frames: what a continuous tile looks like */
   persistentCells: number;
   bursts: NoiseBurst[];
 }
@@ -110,7 +110,7 @@ function auditWindow(
   const points = triggerPointsUv(window, anchors, frames);
   const cursorCrop = deriveZoomCrop(window, undefined, anchors, frames);
   const inWindow = changes.frames.filter((f) => f.t >= window.startNs && f.t <= window.endNs);
-  const cells: Record<CellClass, number> = { survivor: 0, ambient: 0, quiet: 0, unconcentrated: 0 };
+  const cells: Record<CellClass, number> = { survivor: 0, ambient: 0, quiet: 0, unconcentrated: 0, faint: 0 };
   let farSurvivors = 0;
 
   if (inWindow.length === 0) {
@@ -180,7 +180,7 @@ function census(windows: readonly ZoomWindow[], changes: Changes): NoiseCensus {
     frames: n, idleFrames: idle.length,
     idleP50: quantile(sorted, 0.5), idleP95: quantile(sorted, 0.95), idleMax: sorted[sorted.length - 1] ?? 0,
     gridWidth, gridHeight, cellActivity,
-    persistentCells: cellActivity.filter((a) => a >= AMBIENT_FRAME_FRACTION).length,
+    persistentCells: cellActivity.filter((a) => a >= AMBIENT_TIME_FRACTION).length,
     bursts,
   };
 }
@@ -234,9 +234,9 @@ export function renderReport(a: TakeAudit, label = "take"): string {
     for (const w of a.windows) {
       out.push(`| ${w.index} | ${mmss(w.startNs)}–${mmss(w.endNs)} | ${w.triggers} | **${w.finding}** | ${rectStr(w.changeCrop)} | ${rectStr(w.cursorCrop)} | ${w.offsetUv === null ? "–" : w.offsetUv.toFixed(2)} | ${w.farSurvivors} | |`);
     }
-    out.push("", "Cell classes per window (survivor / ambient / unconcentrated / quiet):", "");
+    out.push("", "Cell classes per window (survivor / ambient / unconcentrated / faint / quiet):", "");
     for (const w of a.windows) {
-      out.push(`- #${w.index}: ${w.cells.survivor} / ${w.cells.ambient} / ${w.cells.unconcentrated} / ${w.cells.quiet}`);
+      out.push(`- #${w.index}: ${w.cells.survivor} / ${w.cells.ambient} / ${w.cells.unconcentrated} / ${w.cells.faint} / ${w.cells.quiet}`);
     }
     out.push("");
   }
@@ -244,7 +244,7 @@ export function renderReport(a: TakeAudit, label = "take"): string {
   const c = a.census;
   out.push("## Noise floor (outside every zoom window)", "");
   out.push(`${c.idleFrames} of ${c.frames} frames. Changed fraction: median ${pct(c.idleP50)}, p95 ${pct(c.idleP95)}, max ${pct(c.idleMax)}.`);
-  out.push(`${c.persistentCells} cells are active on at least ${pct(AMBIENT_FRAME_FRACTION)} of all frames (continuous tiles).`, "");
+  out.push(`${c.persistentCells} cells are active on at least ${pct(AMBIENT_TIME_FRACTION)} of all frames (continuous tiles).`, "");
   out.push("Activity map (darker = active on more frames; 64×36 grid, two rows per line):", "", "```", activityMap(c), "```", "");
 
   out.push(`### Bursts (≥ ${pct(NOISE_BURST_FRACTION)} changed, outside any window): ${c.bursts.length}`, "");

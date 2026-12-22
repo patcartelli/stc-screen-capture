@@ -14,7 +14,7 @@ CLAUDE.md says so; it is blocked on the same thing this ticket is (a Mac,
 real footage). So `zoom-change.ts`'s classifier is reasoned directly from
 the FOUR outcomes this ticket's own text states must be right, not sourced
 from a document that does not exist. Every threshold it uses
-(`BURST_LEAD_NS`, `BURST_TRAIL_NS`, `AMBIENT_FRAME_FRACTION`,
+(`BURST_LEAD_NS`, `BURST_TRAIL_NS`, `AMBIENT_TIME_FRACTION`,
 `BURST_CONCENTRATION`, `MIN_ZOOM_DELTA_FRACTION`, `CROP_PAD_FRACTION`,
 `VIEWPORT_MIN_FRACTION`/`MAX_FRACTION`, `CURSOR_DEAD_ZONE_UV`) is a stated,
 provisional number, the same posture `zoom.ts`'s presets are already in.
