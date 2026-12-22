@@ -277,6 +277,25 @@ describe("redaction", () => {
                       { timeout: 15_000 }).toBe(false);
   }, 60_000);
 
+  test("closing the editor redraws the shot's tile in the Library (STC-672)", async () => {
+    const { win } = await launch();
+    const { editor, dir } = await redactingEditor(win);
+    // The tile as it was before the edit, drawn and cached.
+    const tile = win.locator(".libthumb img").first();
+    await expect.poll(() => existsSync(join(dir, THUMBNAIL_FILE)), { timeout: 10_000 }).toBe(true);
+    const before = await tile.getAttribute("src");
+    const beforePng = readFileSync(join(dir, THUMBNAIL_FILE));
+
+    await dragBox(editor, [0.2, 0.2], [0.6, 0.6]);
+    await expect.poll(() => storedRegions(dir).length, { timeout: 10_000 }).toBe(1);
+    await clickThatCloses(editor, "#done");
+
+    // Nothing else is touched: no focus, no filter, no new capture.
+    await expect.poll(() => existsSync(join(dir, THUMBNAIL_FILE)), { timeout: 10_000 }).toBe(true);
+    expect(await tile.getAttribute("src")).not.toBe(before);
+    expect(readFileSync(join(dir, THUMBNAIL_FILE)).equals(beforePng)).toBe(false);
+  }, 60_000);
+
   test("the keyboard alone places, moves, resizes and deletes a box (STC-576)", async () => {
     const { win } = await launch();
     const { editor, dir } = await redactingEditor(win);

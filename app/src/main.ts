@@ -345,6 +345,31 @@ function libraryChanged(): void {
 }
 
 /**
+ * The still editor, and the one way to open it (STC-672). An edit drops the
+ * shot's cached thumbnail but says nothing, so the library kept the picture it
+ * already had. It is told once, when the editor lets go of the shot, and not
+ * per edit: each rescan redraws the tile and caches the result, and a slow
+ * draw from an earlier edit could land after a later one and stay.
+ */
+let stillEdited = false;
+function editStill(dir: string): void {
+  openStillEditor({
+    dir, dist: here, rendererDir: join(here, "..", "renderer"),
+    onLeft: () => {
+      if (!stillEdited) return;
+      stillEdited = false;
+      libraryChanged();
+    },
+  });
+}
+
+/** A shot's look or redactions were just written. A write that outlives the window tells the library itself. */
+function noteStillEdited(): void {
+  if (stillEditorIsOpen()) stillEdited = true;
+  else libraryChanged();
+}
+
+/**
  * The library's traffic lights at Capture SK 016's place (STC-584): 20px in,
  * 22px down, the same as the Settings window. `index.html`'s `--title-left`
  * starts "Library" clear of the cluster; a change to one is a change to both.
@@ -579,7 +604,7 @@ async function openLatestInEditor(): Promise<void> {
   const latest = items.find((i) => i.dir !== undefined);
   if (!latest?.dir) return openLibrary();
   const rendererDir = join(here, "..", "renderer");
-  if (latest.kind === "still") openStillEditor({ dir: latest.dir, dist: here, rendererDir });
+  if (latest.kind === "still") editStill(latest.dir);
   else openEditor({ dir: latest.dir, name: basename(latest.dir), dist: here, rendererDir });
 }
 
@@ -603,7 +628,7 @@ async function openImageInEditor(): Promise<void> {
       if (width < 1 || height < 1) throw new Error(`“${basename(f)}” could not be read as an image.`);
       return extname(f).toLowerCase() === ".png" ? { width, height } : { width, height, png: img.toPNG() };
     });
-    openStillEditor({ dir, dist: here, rendererDir: join(here, "..", "renderer") });
+    editStill(dir);
   } catch (e: any) {
     await dialog.showMessageBox({ type: "warning", message: "Couldn’t open that image", detail: String(e?.message ?? e) });
   }
@@ -3052,7 +3077,7 @@ ipcMain.handle("still:reopen", async (_e, dir: string) => {
   // courtesy the old panel-based path gave — `openStillEditor` itself reads
   // the document again once its own window exists.
   parseShot(JSON.parse(await readFile(join(dir, "shot.json"), "utf8")));
-  openStillEditor({ dir, dist: here, rendererDir: join(here, "..", "renderer") });
+  editStill(dir);
   return { ok: true };
 });
 
@@ -4358,7 +4383,7 @@ ipcMain.handle("panel:edit", async (_e, dir: string) => {
     const kind = takeFor(dir)?.kind ?? "shot";
     const opened = promotes("edit") ? await promoteIntoLibrary(saveFolder, dir) : dir;
     if (kind === "shot") {
-      openStillEditor({ dir: opened, dist: here, rendererDir: join(here, "..", "renderer") });
+      editStill(opened);
     } else {
       openEditor({ dir: opened, name: basename(opened),
                    dist: here, rendererDir: join(here, "..", "renderer") });
@@ -4593,6 +4618,7 @@ ipcMain.handle("still:writeShot", async (_e, dir: string, redactions: unknown, m
     redactions,
     ...(write === undefined && mode !== undefined ? { mode } : {}),
   } as Decoration));
+  noteStillEdited();
   // STC-628: the last Capture-backgrounds swatch picked here is what the next
   // "Capture background" window shot wears. Main's alone, like
   // `capturePrimed`: `recorder:setSettings` strips it (`stripMainOnly`), so
